@@ -160,7 +160,7 @@ export function PlayerBento() {
 /* Festival laurel, drawn: a stem on an elliptical arc with paired leaves that shrink toward the tip. */
 const LEAF = 'M0 0C3.6-3.4 3.8-9.6 0-14C-3.8-9.6-3.6-3.4 0 0Z'
 function branch() {
-  const cx = 60, cy = 58, rx = 44, ry = 50
+  const cx = 60, cy = 61, rx = 45, ry = 45
   const t0 = 100, t1 = 246, n = 11
   const pt = (t: number) => {
     const r = (t * Math.PI) / 180

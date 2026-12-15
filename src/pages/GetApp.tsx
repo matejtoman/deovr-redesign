@@ -7,7 +7,7 @@ import { useStore } from '../lib/store'
 
 /* Store links and devices as listed on deovr.com/app, December 2026. */
 const headsets = [
-  { id: 'quest', name: 'Meta Quest', devices: 'Quest 3 and 3S', href: 'https://vr.meta.me/s/qwmNAuJI8c8CxkL', store: 'Meta Horizon Store', ua: /Quest|OculusBrowser/i },
+  { id: 'quest', name: 'Meta Quest', devices: 'Quest 3 and 3S', href: 'https://vr.meta.me/s/qwmNAuJI8c8CxkL', store: 'Horizon Store', ua: /Quest|OculusBrowser/i },
   { id: 'avp', name: 'Apple Vision Pro', devices: 'visionOS', href: 'https://apps.apple.com/us/app/deovr-hyper-vr-videos/id6746857675', store: 'App Store', ua: /VisionOS|Vision Pro/i },
   { id: 'pico', name: 'Pico', devices: 'Pico 4 Ultra and 4 Pro', href: 'https://store-global.picoxr.com/global/detail/1/7628239608660525061', store: 'Pico Store', ua: /Pico/i },
   { id: 'axr', name: 'Android XR', devices: 'Galaxy XR, XREAL Aura', href: 'https://play.google.com/store/apps/details?id=com.DeoVR.Hyper', store: 'Google Play', ua: /Android.*XR|Galaxy XR/i },
@@ -70,7 +70,14 @@ export default function GetApp() {
         </div>
         <ul className="heads">
           {[...headsets].sort((a, b) => (a === here ? -1 : b === here ? 1 : 0)).map((h) => (
-            <li key={h.id} className={`head ${h === here ? 'is-here' : ''}`}>
+            <li key={h.id} className={`head head--${h.id} ${h === here ? 'is-here' : ''}`}>
+              <span className="head__pic" aria-hidden>
+                {h.id === 'axr' ? (
+                  <img className="head__mark" src="media/heads/axr-logo.svg" alt="" />
+                ) : (
+                  <img src={`media/heads/${h.id}.webp`} alt="" loading="lazy" />
+                )}
+              </span>
               <span className="head__name">{h.name}</span>
               <span className="head__dev">{h.devices}</span>
               <a className="btn btn--primary btn--sm" href={h.href} target="_blank" rel="noreferrer">
@@ -79,6 +86,9 @@ export default function GetApp() {
             </li>
           ))}
           <li className="head head--soon">
+            <span className="head__pic" aria-hidden>
+              <img className="head__mark" src="media/heads/pico-logo.svg" alt="" />
+            </span>
             <span className="head__name">Pico Space Pro</span>
             <span className="head__dev">Coming soon</span>
           </li>
