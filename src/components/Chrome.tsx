@@ -89,30 +89,24 @@ export function TopBar({ route }: { route: Route }) {
   )
 }
 
-export function MobileTabs() {
+export function MobileTabs({ route }: { route: Route }) {
   const { setPalette } = useStore()
+  const tab = (r: Route, href: string, label: string, I: typeof IconHome) => (
+    <a href={href} className={route === r ? 'is-on' : undefined} aria-current={route === r ? 'page' : undefined}>
+      <I size={22} />
+      {label}
+    </a>
+  )
   return (
     <nav className="mtabs" aria-label="Main">
-      <a href="#/" className="is-on" aria-current="page">
-        <IconHome size={22} />
-        Home
-      </a>
-      <a href="#/explore">
-        <IconExplore size={22} />
-        Explore
-      </a>
+      {tab('home', '#/', 'Home', IconHome)}
+      {tab('explore', '#/explore', 'Explore', IconExplore)}
       <button onClick={() => setPalette(true)}>
         <IconSearch size={22} />
         Search
       </button>
-      <a href="#/trending">
-        <IconTrending size={22} />
-        Trending
-      </a>
-      <a href="#/library">
-        <IconLibrary size={22} />
-        Library
-      </a>
+      {tab('trending', '#/trending', 'Trending', IconTrending)}
+      {tab('library', '#/library', 'Library', IconLibrary)}
     </nav>
   )
 }

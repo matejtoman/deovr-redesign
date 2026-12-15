@@ -62,7 +62,7 @@ export default function App() {
           <Footer />
         </main>
       )}
-      <MobileTabs />
+      <MobileTabs route={route} />
       <QuickView />
       <Palette />
       <Toast />

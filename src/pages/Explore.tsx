@@ -41,6 +41,7 @@ function Row({ v }: { v: Video }) {
 
 export default function Explore() {
   const { reducedMotion, openQuickView, notify } = useStore()
+  const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
   const [place, setPlace] = useState<Place>(places[0])
   const [lens, setLens] = useState<Lens>(null)
   const results = useRef<HTMLDivElement>(null)
@@ -82,7 +83,7 @@ export default function Explore() {
             }}
           />
           <p className="atlas__hint" aria-hidden>
-            Drag to turn the globe. Pins grow with the number of videos. Double-click for a spin.
+            Drag to turn the globe. Pins grow with the number of videos. {coarse ? 'Double-tap' : 'Double-click'} for a spin.
           </p>
         </div>
         <div className="atlas__side">

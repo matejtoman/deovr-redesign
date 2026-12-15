@@ -40,7 +40,8 @@ void main(){
   if (d > 1.0) {
     float g = exp(-(d - 1.0) * 16.0);
     float lit = 0.3 + 0.7 * clamp(dot(normalize(vec3(n2, 0.0)), L) * 0.5 + 0.5, 0.0, 1.0);
-    gl_FragColor = vec4(atmo, g * lit * 0.85);
+    float a = g * lit * 0.85;
+    gl_FragColor = vec4(atmo * a, a);
     return;
   }
   vec3 N = vec3(n2, sqrt(1.0 - d * d));
@@ -104,7 +105,7 @@ export function Globe({ places, selected, onSelect, reduced, onSatellite }: Prop
     const cg = glRef.current!, cu = uiRef.current!
     const s = st.current
     const ctx = cu.getContext('2d')!
-    const gl = cg.getContext('webgl', { antialias: true, premultipliedAlpha: false })
+    const gl = cg.getContext('webgl', { antialias: true, premultipliedAlpha: true })
     let prog: WebGLProgram | null = null
     const tex: WebGLTexture[] = []
     let ready = false
@@ -336,9 +337,20 @@ export function Globe({ places, selected, onSelect, reduced, onSatellite }: Prop
       const b = cu.getBoundingClientRect()
       return Math.hypot(s.sat.x - (e.clientX - b.left), s.sat.y - (e.clientY - b.top)) < 20
     }
+    let lastTap = 0
     const up = (e: PointerEvent) => {
       const moved = s.drag?.moved ?? 0
       s.drag = null
+      // touch has no dblclick here: two quick taps spin the planet
+      if (moved < 0.01 && e.pointerType !== 'mouse') {
+        const now = performance.now()
+        if (now - lastTap < 320) {
+          if (!s.reduced) s.spin += Math.PI * 2
+          lastTap = 0
+          return
+        }
+        lastTap = now
+      }
       if (moved < 0.01 && onSatellite(e)) {
         s.onSat?.()
         return
