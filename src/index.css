@@ -2916,6 +2916,10 @@ ol {
     --rail: 0px;
     --hero-h: calc(100svh - 6rem);
   }
+  /* the bottom tab bar is the navigation on phones */
+  .rail {
+    display: none;
+  }
   .hero__win {
     left: 0.5rem;
     right: 0.5rem;
@@ -5572,5 +5576,45 @@ ol {
   .sendd__ok,
   .sendd__led {
     animation: none;
+  }
+}
+
+/* top scrim so the wordmark and the top buttons read on bright skies */
+.hero__win::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(14rem, 30%);
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: linear-gradient(to bottom, rgb(6 5 14 / 0.55), rgb(6 5 14 / 0.2) 55%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+:root[data-phase='intro'] .hero__win::after {
+  opacity: 0;
+}
+.hero__win::after {
+  transition: opacity 0.6s var(--ease);
+}
+/* headset photos never spill past their box */
+.head__pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.head__pic img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.head--soon .head__pic img {
+  max-width: 78%;
+}
+@media (max-width: 760px) {
+  .head__pic {
+    height: 12rem;
   }
 }
