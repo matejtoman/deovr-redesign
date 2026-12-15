@@ -5618,3 +5618,32 @@ ol {
     height: 12rem;
   }
 }
+
+/* phones: the four picks share the full width of the hero */
+@media (max-width: 760px) {
+  .hero__picks {
+    left: 1.25rem;
+    right: 1.25rem;
+  }
+  .hero__tabs {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .pick-wrap {
+    width: auto;
+  }
+}
+@media (max-width: 760px) {
+  /* the hero ends where the tab bar starts, so the picks never sit under it */
+  .hero {
+    height: calc(100svh - 4.25rem - env(safe-area-inset-bottom));
+    min-height: 31rem;
+  }
+}
+@media (max-width: 360px) {
+  .hero__title {
+    font-size: 2.6rem;
+  }
+}
