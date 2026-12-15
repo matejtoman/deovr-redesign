@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react'
-import { videos } from '../data/catalog'
+import { useEffect, useRef, useState } from 'react'
+import { media, videos, worlds } from '../data/catalog'
 import { VideoCard } from '../components/VideoCard'
-import { IconCheck } from '../components/Icons'
 
 /* Plans and benefits as published on deovr.com/join, December 2026. */
 const plans = [
@@ -10,13 +9,39 @@ const plans = [
   { id: 'lifetime', name: 'Lifetime', price: '$149.99', per: 'once', was: '$899.99', note: 'One-time payment', save: 'Save $750' },
 ] as const
 
-const perks = [
-  { t: 'The whole Premium library', d: 'Streamed in full quality, up to 8K.' },
-  { t: 'New videos every day', d: 'From 500+ studios. Over 1,000 added in the last 30 days.' },
-  { t: '3 downloads a month', d: 'Keep videos on your headset and watch offline.' },
-  { t: '30 GB of DriveAI storage', d: 'Your own videos, in VR, on every headset.' },
-  { t: 'Passthrough AI', d: 'Blend supported videos into the room around you.' },
-]
+/* counts up once the card scrolls into view */
+function Counter({ to }: { to: number }) {
+  const el = useRef<HTMLSpanElement>(null)
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const node = el.current!
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setN(to)
+      return
+    }
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      const t0 = performance.now()
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1400)
+        setN(Math.round(to * (1 - Math.pow(1 - k, 3))))
+        if (k < 1) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    }, { threshold: 0.5 })
+    io.observe(node)
+    return () => io.disconnect()
+  }, [to])
+  return (
+    <span className="feat__count mono" ref={el} aria-label={`More than ${to.toLocaleString('en-US')}`}>
+      +{n.toLocaleString('en-US')}
+    </span>
+  )
+}
+
+const wall = videos.slice(0, 24)
+
 
 const faq = [
   { q: 'Do I need a VR headset?', a: 'No. You can watch on compatible devices without one. A headset gives you the full immersive picture; DeoVR recommends Meta Quest 3 and Quest 3S.' },
@@ -112,21 +137,74 @@ export default function Premium() {
         </div>
       </section>
 
-      <section className="pg__block perks" aria-labelledby="perks-h">
+      <section className="pg__block" aria-labelledby="perks-h">
         <div className="shelf__head">
-          <h2 id="perks-h">What you get</h2>
+          <h2 id="perks-h">What Premium unlocks</h2>
         </div>
-        <ul>
-          {perks.map((p) => (
-            <li key={p.t}>
-              <IconCheck size={18} />
-              <div>
-                <b>{p.t}</b>
-                <span>{p.d}</span>
-              </div>
+        <div className="feat">
+          <article className="feat__c feat__c--8k on-dark">
+            <video src="media/vr/d6njxk.mp4" muted loop playsInline autoPlay aria-hidden />
+            <span className="feat__big" aria-hidden>
+              8K
+            </span>
+            <div className="feat__t">
+              <h3>8K streaming</h3>
+              <p>The whole Premium library at the resolution it was shot in, with smooth playback.</p>
+            </div>
+          </article>
+          <article className="feat__c feat__c--daily on-dark">
+            <div className="feat__wall" aria-hidden>
+              {wall.map((v, i) => (
+                <img key={v.id + i} src={media.thumb(v)} alt="" loading="lazy" />
+              ))}
+            </div>
+            <Counter to={1000} />
+            <div className="feat__t">
+              <h3>New every day</h3>
+              <p>Over 1,000 videos added in the last 30 days, from 500+ studios.</p>
+            </div>
+          </article>
+          <article className="feat__c feat__c--pt on-dark">
+            <img className="feat__room" src="media/ph/mafr0w_t.jpg" alt="" aria-hidden />
+            <video className="feat__cut" src="media/pv/gc7hbn.mp4" muted loop playsInline autoPlay aria-hidden />
+            <div className="feat__t">
+              <h3>Passthrough AI</h3>
+              <p>Supported videos step out of the black and into your room.</p>
+            </div>
+          </article>
+          <article className="feat__c feat__c--you on-dark">
+            <div className="feat__pills" aria-hidden>
+              {[0, 1].map((row) => (
+                <div key={row} className={`feat__row ${row ? 'is-rev' : ''}`}>
+                  {[...worlds, ...worlds].map((w, i) => (
+                    <span key={w.tag + i} className="feat__pill">
+                      <img src={`media/w/${w.tag}.jpg`} alt="" loading="lazy" />
+                      {w.name}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="feat__t">
+              <h3>Picked for you</h3>
+              <p>Recommendations that learn from what you watch, and stay with you on every headset.</p>
+            </div>
+          </article>
+          <ul className="feat__small">
+            <li>
+              <b className="mono">3</b>
+              <span>downloads a month to watch offline</span>
             </li>
-          ))}
-        </ul>
+            <li>
+              <b className="mono">30 GB</b>
+              <span>of DriveAI storage for your own videos, in VR</span>
+            </li>
+            <li>
+              <b className="mono">500+</b>
+              <span>studios publishing Premium videos</span>
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section className="pg__block" aria-labelledby="inprem-h">

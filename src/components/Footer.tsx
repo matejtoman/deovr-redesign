@@ -31,7 +31,7 @@ export function Footer() {
       </div>
       <div>
         <h3>DeoVR</h3>
-        <a href="https://deovr.com/app">Get the app</a>
+        <a href="#/app">Get the app</a>
         <a href="https://deovr.com/blog">Blog</a>
         <a href="https://deovr.zendesk.com/hc/en-us">Help</a>
         <a href="https://deovr.com/terms-of-service">Terms</a>

@@ -1,53 +1,81 @@
 import { useEffect, useRef } from 'react'
-import { geoEquirectangular, geoOrthographic, geoPath } from 'd3-geo'
-import { feature } from 'topojson-client'
-import type { Topology } from 'topojson-specification'
-import land110 from 'world-atlas/land-110m.json'
+import { loadImage } from '../lens/lens'
 import type { Place } from '../data/places'
 
-const R = Math.PI / 180
+/* A real-looking Earth in one fragment shader: NASA Blue Marble by day, Black Marble city lights on the night side,
+   drifting clouds, glinting oceans and a blue atmosphere. Pins and labels sit on a 2D canvas above it, using the same maths. */
 
-/* Land as a field of dots, computed once by rasterising the land outline into a small equirectangular map */
-let DOTS: Float32Array | null = null
-function landDots() {
-  if (DOTS) return DOTS
-  const W = 720, H = 360
-  const c = document.createElement('canvas')
-  c.width = W
-  c.height = H
-  const x = c.getContext('2d', { willReadFrequently: true })!
-  const topo = land110 as unknown as Topology
-  const land = feature(topo, topo.objects.land)
-  const path = geoPath(geoEquirectangular().fitSize([W, H], { type: 'Sphere' }), x)
-  x.fillStyle = '#fff'
-  x.beginPath()
-  path(land)
-  x.fill()
-  const px = x.getImageData(0, 0, W, H).data
-  const out: number[] = []
-  const step = 1.6
-  for (let lat = -84; lat <= 84; lat += step) {
-    const n = Math.max(1, Math.round((360 / step) * Math.cos(lat * R)))
-    for (let i = 0; i < n; i++) {
-      const lon = -180 + (i + 0.5) * (360 / n)
-      const sx = Math.floor(((lon + 180) / 360) * W), sy = Math.floor(((90 - lat) / 180) * H)
-      if (px[(sy * W + sx) * 4] > 127) {
-        // store unit vectors so visibility is a dot product
-        out.push(Math.cos(lat * R) * Math.cos(lon * R), Math.cos(lat * R) * Math.sin(lon * R), Math.sin(lat * R))
-      }
-    }
-  }
-  DOTS = new Float32Array(out)
-  return DOTS
+const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`
+const FRAG = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uDpr;
+uniform float uR;
+uniform vec2 uRot;
+uniform float uTime;
+uniform sampler2D uDay;
+uniform sampler2D uNight;
+uniform sampler2D uFx;
+const float PI = 3.14159265;
+
+vec3 toWorld(vec3 n){
+  float cp = cos(uRot.y), sp = sin(uRot.y);
+  n = vec3(n.x, n.y * cp + n.z * sp, -n.y * sp + n.z * cp);
+  float cy = cos(uRot.x), sy = sin(uRot.x);
+  return vec3(n.x * cy - n.z * sy, n.y, n.x * sy + n.z * cy);
+}
+vec2 uvOf(vec3 w, float shift){
+  float lat = asin(clamp(w.y, -1.0, 1.0));
+  float lon = atan(w.x, w.z) + shift;
+  return vec2(fract((lon + PI) / (2.0 * PI)), (PI * 0.5 - lat) / PI);
 }
 
-type Props = { places: Place[]; selected: Place | null; onSelect: (p: Place) => void; reduced: boolean }
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+  vec2 n2 = (p - uRes * 0.5) / uR;
+  n2.y = -n2.y;
+  float d = length(n2);
+  vec3 L = normalize(vec3(-0.8, 0.32, 0.5));
+  vec3 atmo = vec3(0.32, 0.58, 1.0);
+  if (d > 1.0) {
+    float g = exp(-(d - 1.0) * 16.0);
+    float lit = 0.3 + 0.7 * clamp(dot(normalize(vec3(n2, 0.0)), L) * 0.5 + 0.5, 0.0, 1.0);
+    gl_FragColor = vec4(atmo, g * lit * 0.85);
+    return;
+  }
+  vec3 N = vec3(n2, sqrt(1.0 - d * d));
+  vec3 W = toWorld(N);
+  vec2 uv = uvOf(W, 0.0);
+  vec3 day = texture2D(uDay, uv).rgb;
+  vec3 night = texture2D(uNight, uv).rgb;
+  float water = texture2D(uFx, uv).g;
+  float cloud = texture2D(uFx, uvOf(W, uTime * 0.004)).r;
 
-/* A globe you turn by dragging, the way you turn your head in a headset. Pins are where this week's videos were shot. */
+  float ndl = dot(N, L);
+  float dayAmt = smoothstep(-0.12, 0.22, ndl);
+  vec3 col = day * (0.035 + 1.15 * max(ndl, 0.0));
+  // city lights only: keep the bright points of the night map, tint them sodium-warm
+  float li = smoothstep(0.05, 0.3, night.r);
+  vec3 lights = vec3(1.0, 0.74, 0.4) * li * 1.5 + day * 0.03;
+  col = mix(lights, col, dayAmt);
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  col += vec3(0.9, 0.95, 1.0) * pow(max(dot(N, H), 0.0), 60.0) * water * dayAmt * 0.6;
+  col = mix(col, vec3(1.0) * (0.1 + 0.95 * max(ndl, 0.0)), cloud * 0.8 * (0.2 + 0.8 * dayAmt));
+  float fres = pow(1.0 - N.z, 3.0);
+  col += atmo * fres * (0.04 + 0.96 * smoothstep(-0.3, 0.6, ndl)) * 0.95;
+  float a = smoothstep(1.0, 1.0 - 1.5 / uR, d);
+  gl_FragColor = vec4(mix(atmo * 0.6, col, a), 1.0);
+}
+`
+
+type Props = { places: Place[]; selected: Place | null; onSelect: (p: Place) => void; reduced: boolean }
+const D = Math.PI / 180
+
 export function Globe({ places, selected, onSelect, reduced }: Props) {
-  const cv = useRef<HTMLCanvasElement>(null)
+  const glRef = useRef<HTMLCanvasElement>(null)
+  const uiRef = useRef<HTMLCanvasElement>(null)
   const st = useRef({
-    rot: [-20, -25] as [number, number],
+    rot: [0, 0.4] as [number, number],
     vel: [0, 0] as [number, number],
     drag: null as null | { x: number; y: number; moved: number },
     target: null as null | [number, number],
@@ -56,116 +84,154 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
     sel: selected,
     places,
     reduced,
+    onSelect,
   })
   st.current.sel = selected
   st.current.places = places
   st.current.reduced = reduced
+  st.current.onSelect = onSelect
 
-  // fly to the selected place
+  // fly to the selected place: yaw = -lon, pitch = lat puts it in the middle
   useEffect(() => {
-    if (selected) st.current.target = [-selected.lon, -Math.max(-50, Math.min(50, selected.lat))]
+    if (selected) st.current.target = [-selected.lon * D, Math.max(-0.9, Math.min(0.9, selected.lat * D))]
   }, [selected])
 
   useEffect(() => {
-    const c = cv.current!
-    const ctx = c.getContext('2d')!
-    const dots = landDots()
+    const cg = glRef.current!, cu = uiRef.current!
     const s = st.current
-    let raf = 0, last = performance.now(), size = 0, dpr = 1
-    const proj = geoOrthographic().clipAngle(90)
+    const ctx = cu.getContext('2d')!
+    const gl = cg.getContext('webgl', { antialias: true, premultipliedAlpha: false })
+    let prog: WebGLProgram | null = null
+    const tex: WebGLTexture[] = []
+    let ready = false
+    if (gl) {
+      const sh = (type: number, src: string) => {
+        const o = gl.createShader(type)!
+        gl.shaderSource(o, src)
+        gl.compileShader(o)
+        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o))
+        return o
+      }
+      prog = gl.createProgram()!
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
+      gl.linkProgram(prog)
+      gl.useProgram(prog)
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+      const loc = gl.getAttribLocation(prog, 'a')
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+      Promise.all(['media/globe/day.jpg', 'media/globe/night.jpg', 'media/globe/fx.jpg'].map(loadImage)).then((imgs) => {
+        imgs.forEach((img, i) => {
+          const t = gl.createTexture()!
+          gl.activeTexture(gl.TEXTURE0 + i)
+          gl.bindTexture(gl.TEXTURE_2D, t)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+          tex.push(t)
+        })
+        gl.uniform1i(gl.getUniformLocation(prog!, 'uDay'), 0)
+        gl.uniform1i(gl.getUniformLocation(prog!, 'uNight'), 1)
+        gl.uniform1i(gl.getUniformLocation(prog!, 'uFx'), 2)
+        ready = true
+        cg.classList.add('is-ready')
+      })
+    }
+    const U = (n: string) => (gl && prog ? gl.getUniformLocation(prog, n) : null)
+    const uRes = U('uRes'), uDpr = U('uDpr'), uR = U('uR'), uRot = U('uRot'), uTime = U('uTime')
+
+    let W = 0, H = 0, dpr = 1
     const resize = () => {
-      const r = c.getBoundingClientRect()
+      const r = cg.getBoundingClientRect()
       dpr = Math.min(2, devicePixelRatio || 1)
-      size = r.width
-      c.width = Math.round(r.width * dpr)
-      c.height = Math.round(r.height * dpr)
+      W = r.width
+      H = r.height
+      for (const c of [cg, cu]) {
+        c.width = Math.round(W * dpr)
+        c.height = Math.round(H * dpr)
+      }
+      gl?.viewport(0, 0, cg.width, cg.height)
     }
     resize()
     const ro = new ResizeObserver(resize)
-    ro.observe(c)
+    ro.observe(cg)
 
+    const radius = () => Math.min(W, H) * 0.42
+    // world vector of a place, then into view space: view = Rx(pitch) * Ry(yaw)
+    const project = (lat: number, lon: number) => {
+      const la = lat * D, lo = lon * D
+      let x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo)
+      const cy = Math.cos(s.rot[0]), sy = Math.sin(s.rot[0])
+      ;[x, z] = [x * cy + z * sy, -x * sy + z * cy]
+      const cp = Math.cos(s.rot[1]), sp = Math.sin(s.rot[1])
+      ;[y, z] = [y * cp - z * sp, y * sp + z * cp]
+      const R = radius()
+      return { x: W / 2 + x * R, y: H / 2 - y * R, z }
+    }
+
+    let raf = 0, last = performance.now()
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       const dt = Math.min(64, now - last)
       last = now
       if (document.hidden) return
       if (s.target) {
-        const k = 1 - Math.pow(0.86, dt / 16)
+        const k = 1 - Math.pow(0.88, dt / 16)
         let dl = s.target[0] - s.rot[0]
-        dl = ((dl + 540) % 360) - 180
+        dl = Math.atan2(Math.sin(dl), Math.cos(dl))
         s.rot[0] += dl * k
         s.rot[1] += (s.target[1] - s.rot[1]) * k
-        if (Math.abs(dl) < 0.05 && Math.abs(s.target[1] - s.rot[1]) < 0.05) s.target = null
+        if (Math.abs(dl) < 0.001 && Math.abs(s.target[1] - s.rot[1]) < 0.001) s.target = null
       } else if (!s.drag) {
         s.rot[0] += s.vel[0] * dt
-        s.rot[1] = Math.max(-70, Math.min(70, s.rot[1] + s.vel[1] * dt))
+        s.rot[1] = Math.max(-1.2, Math.min(1.2, s.rot[1] + s.vel[1] * dt))
         s.vel[0] *= Math.pow(0.93, dt / 16)
         s.vel[1] *= Math.pow(0.93, dt / 16)
-        if (!s.reduced && now - s.idleAt > 4000) s.rot[0] += 0.004 * dt
+        if (!s.reduced && now - s.idleAt > 4000) s.rot[0] -= 0.00006 * dt
       }
-      const W = c.width / dpr, H = c.height / dpr
-      const r = Math.min(W, H) * 0.47
-      proj.scale(r).translate([W / 2, H / 2]).rotate([s.rot[0], s.rot[1], 0])
+      if (gl && prog && ready) {
+        gl.uniform2f(uRes, W, H)
+        gl.uniform1f(uDpr, dpr)
+        gl.uniform1f(uR, radius())
+        gl.uniform2f(uRot, s.rot[0], s.rot[1])
+        gl.uniform1f(uTime, s.reduced ? 0 : now / 1000)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
-
-      // sphere: a dark glass ball with a lit rim
-      const g = ctx.createRadialGradient(W / 2 - r * 0.35, H / 2 - r * 0.4, r * 0.1, W / 2, H / 2, r)
-      g.addColorStop(0, 'rgba(70,64,110,0.55)')
-      g.addColorStop(0.7, 'rgba(22,20,38,0.9)')
-      g.addColorStop(1, 'rgba(10,9,18,1)')
-      ctx.fillStyle = g
-      ctx.beginPath()
-      ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)'
-      ctx.lineWidth = 1
-      ctx.stroke()
-
-      // land dots, brighter toward the viewer
-      const l0 = -s.rot[0] * R, p0 = -s.rot[1] * R
-      const cx = Math.cos(p0) * Math.cos(l0), cy = Math.cos(p0) * Math.sin(l0), cz = Math.sin(p0)
-      const ds = Math.max(1.4, r / 200)
-      for (let i = 0; i < dots.length; i += 3) {
-        const f = dots[i] * cx + dots[i + 1] * cy + dots[i + 2] * cz
-        if (f <= 0.02) continue
-        const lat = Math.asin(dots[i + 2]) / R, lon = Math.atan2(dots[i + 1], dots[i]) / R
-        const q = proj([lon, lat])
-        if (!q) continue
-        ctx.fillStyle = `rgba(220,214,246,${(0.25 + f * 0.75).toFixed(3)})`
-        ctx.fillRect(q[0] - ds / 2, q[1] - ds / 2, ds, ds)
-      }
-
-      // pins
       const t = now / 1000
       for (const p of s.places) {
-        const v = [Math.cos(p.lat * R) * Math.cos(p.lon * R), Math.cos(p.lat * R) * Math.sin(p.lon * R), Math.sin(p.lat * R)]
-        const f = v[0] * cx + v[1] * cy + v[2] * cz
-        if (f <= 0.05) continue
-        const q = proj([p.lon, p.lat])
-        if (!q) continue
+        const q = project(p.lat, p.lon)
+        if (q.z <= 0.08) continue
         const on = s.sel === p, hov = s.hover === p
-        const rad = 3 + Math.sqrt(p.ids.length) * 2.2
+        const rad = (2.6 + Math.sqrt(p.ids.length) * 1.8) * (0.7 + 0.3 * q.z)
         if (on && !s.reduced) {
-          const k = (t % 1.6) / 1.6
-          ctx.strokeStyle = `rgba(255,94,170,${(1 - k) * 0.8})`
+          const k = (t % 1.8) / 1.8
+          ctx.strokeStyle = `rgba(255,94,170,${(1 - k) * 0.9})`
           ctx.lineWidth = 1.5
           ctx.beginPath()
-          ctx.arc(q[0], q[1], rad + k * 16, 0, Math.PI * 2)
+          ctx.arc(q.x, q.y, rad + 3 + k * 18, 0, Math.PI * 2)
           ctx.stroke()
         }
-        ctx.fillStyle = on ? '#ff5eaa' : hov ? '#fff' : `rgba(255,255,255,${0.55 + f * 0.4})`
-        ctx.shadowColor = on ? 'rgba(255,94,170,0.9)' : 'rgba(255,255,255,0.6)'
-        ctx.shadowBlur = on ? 14 : 8
+        ctx.shadowColor = on ? 'rgba(255,94,170,0.95)' : 'rgba(255,255,255,0.9)'
+        ctx.shadowBlur = on ? 16 : 10
+        ctx.fillStyle = on ? '#ff5eaa' : hov ? '#fff' : `rgba(255,255,255,${0.55 + q.z * 0.45})`
         ctx.beginPath()
-        ctx.arc(q[0], q[1], on ? rad + 1.5 : rad, 0, Math.PI * 2)
+        ctx.arc(q.x, q.y, on ? rad + 1.5 : rad, 0, Math.PI * 2)
         ctx.fill()
         ctx.shadowBlur = 0
         if (on || hov) {
           ctx.font = '600 13px "Mona Sans Variable", system-ui, sans-serif'
           const w = ctx.measureText(p.name).width
-          const lx = q[0] + rad + 8, ly = q[1] - 12
-          ctx.fillStyle = 'rgba(10,9,18,0.72)'
+          const lx = q.x + rad + 8, ly = q.y - 12
+          ctx.fillStyle = 'rgba(8,8,16,0.72)'
           ctx.beginPath()
           ctx.roundRect(lx, ly, w + 16, 24, 12)
           ctx.fill()
@@ -177,19 +243,15 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
     raf = requestAnimationFrame(frame)
 
     const pick = (e: PointerEvent) => {
-      const b = c.getBoundingClientRect()
+      const b = cu.getBoundingClientRect()
       const x = e.clientX - b.left, y = e.clientY - b.top
       let best: Place | null = null, bd = 18
-      const l0 = -s.rot[0] * R, p0 = -s.rot[1] * R
-      const cx = Math.cos(p0) * Math.cos(l0), cy = Math.cos(p0) * Math.sin(l0), cz = Math.sin(p0)
       for (const p of s.places) {
-        const f = Math.cos(p.lat * R) * Math.cos(p.lon * R) * cx + Math.cos(p.lat * R) * Math.sin(p.lon * R) * cy + Math.sin(p.lat * R) * cz
-        if (f <= 0.05) continue
-        const q = proj([p.lon, p.lat])
-        if (!q) continue
-        const d = Math.hypot(q[0] - x, q[1] - y)
-        if (d < bd) {
-          bd = d
+        const q = project(p.lat, p.lon)
+        if (q.z <= 0.08) continue
+        const dd = Math.hypot(q.x - x, q.y - y)
+        if (dd < bd) {
+          bd = dd
           best = p
         }
       }
@@ -200,42 +262,49 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
       s.target = null
       s.vel = [0, 0]
       s.idleAt = performance.now()
-      c.setPointerCapture(e.pointerId)
+      cu.setPointerCapture(e.pointerId)
     }
     const move = (e: PointerEvent) => {
       if (!s.drag) {
         const h = pick(e)
         s.hover = h
-        c.style.cursor = h ? 'pointer' : 'grab'
+        cu.style.cursor = h ? 'pointer' : 'grab'
         return
       }
-      const k = 180 / Math.max(200, size)
+      const k = 2.4 / Math.max(240, Math.min(W, H))
       const dx = (e.clientX - s.drag.x) * k, dy = (e.clientY - s.drag.y) * k
       s.rot[0] += dx
-      s.rot[1] = Math.max(-70, Math.min(70, s.rot[1] - dy))
-      s.vel = [dx / 16, -dy / 16]
+      s.rot[1] = Math.max(-1.2, Math.min(1.2, s.rot[1] + dy))
+      s.vel = [dx / 16, dy / 16]
       s.drag = { x: e.clientX, y: e.clientY, moved: s.drag.moved + Math.abs(dx) + Math.abs(dy) }
       s.idleAt = performance.now()
     }
     const up = (e: PointerEvent) => {
       const moved = s.drag?.moved ?? 0
       s.drag = null
-      if (moved < 2) {
+      if (moved < 0.01) {
         const p = pick(e)
-        if (p) onSelect(p)
+        if (p) s.onSelect(p)
       }
     }
-    c.addEventListener('pointerdown', down)
-    c.addEventListener('pointermove', move)
-    c.addEventListener('pointerup', up)
-    c.addEventListener('pointercancel', () => (s.drag = null))
-    c.addEventListener('pointerleave', () => (s.hover = null))
+    const cancel = () => (s.drag = null)
+    const leave = () => (s.hover = null)
+    cu.addEventListener('pointerdown', down)
+    cu.addEventListener('pointermove', move)
+    cu.addEventListener('pointerup', up)
+    cu.addEventListener('pointercancel', cancel)
+    cu.addEventListener('pointerleave', leave)
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      tex.forEach((t) => gl?.deleteTexture(t))
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return <canvas ref={cv} className="globe" aria-hidden />
+  return (
+    <div className="globe">
+      <canvas ref={glRef} className="globe__gl" aria-hidden />
+      <canvas ref={uiRef} className="globe__ui" aria-hidden />
+    </div>
+  )
 }

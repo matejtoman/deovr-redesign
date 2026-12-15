@@ -13,6 +13,7 @@ import Premium from './pages/Premium'
 import Explore from './pages/Explore'
 import Trending from './pages/Trending'
 import Library from './pages/Library'
+import GetApp from './pages/GetApp'
 
 function seenIntro() {
   try {
@@ -50,10 +51,11 @@ export default function App() {
           <Footer />
         </main>
       ) : (
-        <main id="top" className="page" key={route}>
+        <main id="top" className={`page page--${route}`} key={route}>
           {route === 'explore' && <Explore />}
           {route === 'trending' && <Trending />}
           {route === 'library' && <Library />}
+          {route === 'app' && <GetApp />}
           {route === 'channels' && <Channels />}
           {route === 'photos' && <Photos />}
           {route === 'premium' && <Premium />}

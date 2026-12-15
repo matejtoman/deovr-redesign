@@ -29,7 +29,7 @@ export function Rail({ route }: { route: Route }) {
         ))}
         <li className="rail__sep" aria-hidden />
         <li>
-          <a className="rail__item rail__app" href="https://deovr.com/app" target="_blank" rel="noreferrer">
+          <a className={`rail__item rail__app ${route === 'app' ? 'is-on' : ''}`} href="#/app" aria-current={route === 'app' ? 'page' : undefined}>
             <IconHeadset size={22} />
             <span className="rail__label">Get the app</span>
           </a>
@@ -42,7 +42,7 @@ export function Rail({ route }: { route: Route }) {
 export function TopBar({ route }: { route: Route }) {
   const { headset, setHeadset, setPalette, mode, setMode } = useStore()
   const [scrolled, setSolid] = useState(false)
-  const solid = scrolled || route !== 'home'
+  const solid = scrolled || (route !== 'home' && route !== 'app')
   useEffect(() => {
     const on = () => setSolid(scrollY > innerHeight * 0.55)
     on()
@@ -58,7 +58,7 @@ export function TopBar({ route }: { route: Route }) {
       </a>
       <button className="search" onClick={() => setPalette(true)} aria-label="Search VR videos" aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}>
         <IconSearch size={19} />
-        <span className="search__ph">Search 50,000+ VR videos</span>
+        <span className="search__ph">Search 55,000+ VR videos</span>
         <kbd className="mono">{mac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       <div className="topbar__end">
