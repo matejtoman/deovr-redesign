@@ -7,6 +7,10 @@
       ;(function (p) {
         if (p.length > 1 && p.slice(-1) !== '/' && !/\.[a-z0-9]+$/i.test(p)) history.replaceState(null, '', p + '/' + location.search + location.hash)
       })(location.pathname)
+    
+      if (location.hash.indexOf('#/explore') === 0) {
+        var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'media/globe/day-s.jpg'; document.head.appendChild(l)
+      }
     </script>
     <link rel="icon" type="image/png" href="media/deovr-mark.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

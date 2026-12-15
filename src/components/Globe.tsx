@@ -127,23 +127,49 @@ export function Globe({ places, selected, onSelect, reduced, onSatellite }: Prop
       const loc = gl.getAttribLocation(prog, 'a')
       gl.enableVertexAttribArray(loc)
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-      Promise.all(['media/globe/day.jpg', 'media/globe/night.jpg', 'media/globe/fx.jpg'].map(loadImage)).then((imgs) => {
-        imgs.forEach((img, i) => {
-          const t = gl.createTexture()!
+      // Three texture slots. Start with 1x1 placeholders so the planet can draw as soon as
+      // the small day map lands (~80 KB), then swap in sharper maps as they arrive.
+      const slot = (i: number, src: TexImageSource | null) => {
+        if (!tex[i]) {
+          tex[i] = gl.createTexture()!
           gl.activeTexture(gl.TEXTURE0 + i)
-          gl.bindTexture(gl.TEXTURE_2D, t)
+          gl.bindTexture(gl.TEXTURE_2D, tex[i])
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-          tex.push(t)
-        })
-        gl.uniform1i(gl.getUniformLocation(prog!, 'uDay'), 0)
-        gl.uniform1i(gl.getUniformLocation(prog!, 'uNight'), 1)
-        gl.uniform1i(gl.getUniformLocation(prog!, 'uFx'), 2)
-        ready = true
-        cg.classList.add('is-ready')
+        }
+        gl.activeTexture(gl.TEXTURE0 + i)
+        gl.bindTexture(gl.TEXTURE_2D, tex[i])
+        if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src)
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]))
+      }
+      ;[0, 1, 2].forEach((i) => slot(i, null))
+      gl.uniform1i(gl.getUniformLocation(prog!, 'uDay'), 0)
+      gl.uniform1i(gl.getUniformLocation(prog!, 'uNight'), 1)
+      gl.uniform1i(gl.getUniformLocation(prog!, 'uFx'), 2)
+      const small = Math.min(innerWidth, innerHeight) < 900 || matchMedia('(pointer: coarse)').matches
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number
+      const big = !small && maxTex >= 4096
+      let dayLevel = 0
+      const load = (src: string, i: number, level: number) =>
+        loadImage(src)
+          .then((img) => {
+            if (i === 0) {
+              if (level < dayLevel) return
+              dayLevel = level
+            }
+            slot(i, img)
+            if (i === 0 && !ready) {
+              ready = true
+              cg.classList.add('is-ready')
+            }
+          })
+          .catch(() => {})
+      load('media/globe/day-s.jpg', 0, 1).then(() => {
+        load(big ? 'media/globe/day.jpg' : 'media/globe/day-m.jpg', 0, 2)
+        load('media/globe/night.jpg', 1, 1)
+        load(big ? 'media/globe/fx.jpg' : 'media/globe/fx-m.jpg', 2, 1)
       })
     }
     const U = (n: string) => (gl && prog ? gl.getUniformLocation(prog, n) : null)

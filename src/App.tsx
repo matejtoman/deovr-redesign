@@ -29,6 +29,16 @@ export default function App() {
   const [skip] = useState(() => seenIntro() || reducedMotion)
   const [phase, setPhase] = useState<'intro' | 'live'>(skip ? 'live' : 'intro')
   const route = useRoute()
+  // warm the small globe map so Explore draws its planet right away
+  useEffect(() => {
+    const warm = () => {
+      const i = new Image()
+      i.src = 'media/globe/day-s.jpg'
+    }
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback
+    const t = setTimeout(() => (ric ? ric(warm) : warm()), 4000)
+    return () => clearTimeout(t)
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.phase = route === 'home' ? phase : 'live'
