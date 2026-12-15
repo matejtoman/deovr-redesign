@@ -1455,9 +1455,10 @@ ol {
   }
 }
 .qv__close {
-  position: absolute;
+  /* sticky so it stays reachable while the panel scrolls */
+  position: sticky;
   top: 1rem;
-  right: 1rem;
+  margin: 1rem 1rem -3.75rem auto;
   z-index: 3;
   width: 2.75rem;
   height: 2.75rem;
