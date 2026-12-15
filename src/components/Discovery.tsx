@@ -63,6 +63,7 @@ export function Worlds({ onPick }: { onPick: (tag: string) => void }) {
                 className="world"
                 onClick={() => onPick(w.tag)}
                 onPointerEnter={(e) => {
+                  if (e.pointerType !== 'mouse') return
                   const vid = e.currentTarget.querySelector('video')
                   if (vid && !headset) {
                     if (!vid.src) vid.src = media.preview(cover)

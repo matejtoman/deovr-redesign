@@ -5652,3 +5652,39 @@ ol {
     display: none;
   }
 }
+/* phone-only and pointer-only bits */
+.pal__cancel,
+.acct__menu .acct__m {
+  display: none;
+}
+.pal__cancel {
+  flex: none;
+  color: var(--t2);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+@media (max-width: 760px) {
+  .acct__menu {
+    max-height: calc(100svh - var(--top) - 5.5rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Library already sits in the tab bar */
+  .acct__menu .acct__d {
+    display: none;
+  }
+  .acct__menu .acct__m {
+    display: flex;
+  }
+  .acct__menu span.acct__m {
+    display: block;
+  }
+}
+@media (pointer: coarse) {
+  .pal__esc {
+    display: none;
+  }
+  .pal__cancel {
+    display: block;
+  }
+}

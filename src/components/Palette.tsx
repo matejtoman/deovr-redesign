@@ -97,7 +97,10 @@ export default function Palette() {
                 aria-controls="pal-list"
                 aria-activedescendant={results[i] ? `pal-${results[i].id}` : undefined}
               />
-              <kbd className="mono">esc</kbd>
+              <kbd className="mono pal__esc">esc</kbd>
+              <button className="pal__cancel" onClick={() => setPalette(false)}>
+                Cancel
+              </button>
             </div>
             {!q && (
               <div className="pal__sugg" aria-label="Suggestions">

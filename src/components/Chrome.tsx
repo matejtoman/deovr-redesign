@@ -126,7 +126,7 @@ export function Toast() {
 
 /* Account menu: a small popover from the avatar. The account itself is simulated. */
 function AccountMenu() {
-  const { later, notify } = useStore()
+  const { later, notify, mode, setMode } = useStore()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
   const btn = useRef<HTMLButtonElement>(null)
@@ -171,7 +171,7 @@ function AccountMenu() {
               <span>Free plan</span>
             </div>
           </div>
-          <a role="menuitem" href="#/library" onClick={close}>
+          <a role="menuitem" className="acct__d" href="#/library" onClick={close}>
             <IconLibrary size={18} />
             Library
           </a>
@@ -194,6 +194,24 @@ function AccountMenu() {
             <IconUpload size={18} />
             Creator studio
           </a>
+          {/* phones: the pages and the theme switch that the tab bar has no room for */}
+          <span className="acct__sep acct__m" aria-hidden />
+          <a role="menuitem" className="acct__m" href="#/channels" onClick={close}>
+            <IconChannels size={18} />
+            Channels
+          </a>
+          <a role="menuitem" className="acct__m" href="#/photos" onClick={close}>
+            <IconPhotos size={18} />
+            Photos
+          </a>
+          <a role="menuitem" className="acct__m" href="#/app" onClick={close}>
+            <IconHeadset size={18} />
+            Get the app
+          </a>
+          <button role="menuitem" className="acct__m" onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>
+            {mode === 'light' ? <IconMoon size={18} /> : <IconSun size={18} />}
+            {mode === 'light' ? 'Dark mode' : 'Light mode'}
+          </button>
           <span className="acct__sep" aria-hidden />
           <a role="menuitem" className="acct__premium" href="#/premium" onClick={close}>
             <IconPremium size={18} />

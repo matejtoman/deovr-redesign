@@ -24,7 +24,9 @@ function Row({ v, rank, max }: { v: Video; rank: number; max: number }) {
   return (
     <li
       className="tr"
-      onPointerEnter={() => {
+      onPointerEnter={(e) => {
+        // previews play on mouse hover only; a tap on a phone opens the video instead
+        if (e.pointerType !== 'mouse') return
         const el = vid.current
         if (!el || headset || !v.hasPreview) return
         if (!el.src) el.src = media.preview(v)
