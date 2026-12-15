@@ -4786,11 +4786,6 @@ ol {
 .head--soon::before {
   --glow: rgb(150 160 220 / 0.22);
 }
-.head--soon .head__pic img {
-  width: 78%;
-  opacity: 0.55;
-  filter: grayscale(0.3) drop-shadow(0 22px 26px rgb(0 0 0 / 0.55));
-}
 .head--soon:hover .head__pic img {
   opacity: 0.85;
 }
@@ -5605,13 +5600,31 @@ ol {
   justify-content: center;
 }
 .head__pic img {
-  width: auto;
+  /* one visual size for every headset, with air around it: width scales with the square
+     root of each photo's aspect ratio, so every headset covers about the same area */
+  width: 69%;
   height: auto;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: none;
+  max-height: 84%;
+  object-fit: contain;
+}
+.head--quest .head__pic img,
+.head--axr .head__pic img {
+  width: 61%;
+}
+/* the cards share one layout: photo on top, text and button at the bottom */
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.head__pic {
+  flex: none;
+}
+.head__name {
+  margin-top: auto;
 }
 .head--soon .head__pic img {
-  max-width: 100%;
   opacity: 0.85;
   filter: drop-shadow(0 0 22px rgb(170 180 255 / 0.18)) drop-shadow(0 22px 26px rgb(0 0 0 / 0.55));
 }
@@ -5729,4 +5742,7 @@ ol {
     --inset: 5.25rem;
     flex-basis: var(--w);
   }
+}
+.head .btn {
+  align-self: flex-start;
 }
