@@ -192,15 +192,15 @@ export default function Premium() {
           </article>
           <ul className="feat__small">
             <li>
-              <b className="mono">3</b>
+              <b>3</b>
               <span>downloads a month to watch offline</span>
             </li>
             <li>
-              <b className="mono">30 GB</b>
+              <b>30 GB</b>
               <span>of DriveAI storage for your own videos, in VR</span>
             </li>
             <li>
-              <b className="mono">500+</b>
+              <b>500+</b>
               <span>studios publishing Premium videos</span>
             </li>
           </ul>

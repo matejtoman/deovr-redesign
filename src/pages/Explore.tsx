@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { filterDefs, get, media, videos, worlds, type FilterKey, type Video } from '../data/catalog'
 import { places, type Place } from '../data/places'
 import { Globe } from '../components/Globe'
+import { SkyFx } from '../components/SkyFx'
 import { VideoCard } from '../components/VideoCard'
 import { Worlds } from '../components/Discovery'
 import { FovGlyph, StereoGlyph } from '../components/Icons'
@@ -39,7 +40,7 @@ function Row({ v }: { v: Video }) {
 }
 
 export default function Explore() {
-  const { reducedMotion, openQuickView } = useStore()
+  const { reducedMotion, openQuickView, notify } = useStore()
   const [place, setPlace] = useState<Place>(places[0])
   const [lens, setLens] = useState<Lens>(null)
   const results = useRef<HTMLDivElement>(null)
@@ -68,10 +69,20 @@ export default function Explore() {
       </header>
 
       <section className="atlas on-dark" aria-label="Where videos were filmed">
+        <SkyFx reduced={reducedMotion} onUfo={() => notify('Unidentified. Most likely a 360° camera drone on its way to 8K.')} />
         <div className="atlas__globe">
-          <Globe places={places} selected={place} onSelect={setPlace} reduced={reducedMotion} />
+          <Globe
+            places={places}
+            selected={place}
+            onSelect={setPlace}
+            reduced={reducedMotion}
+            onSatellite={() => {
+              notify('You caught the DeoVR satellite. It only films the Moon.')
+              openQuickView(moon.id)
+            }}
+          />
           <p className="atlas__hint" aria-hidden>
-            Drag to turn the globe. Pins grow with the number of videos.
+            Drag to turn the globe. Pins grow with the number of videos. Double-click for a spin.
           </p>
         </div>
         <div className="atlas__side">

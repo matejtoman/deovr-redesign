@@ -68,10 +68,10 @@ void main(){
 }
 `
 
-type Props = { places: Place[]; selected: Place | null; onSelect: (p: Place) => void; reduced: boolean }
+type Props = { places: Place[]; selected: Place | null; onSelect: (p: Place) => void; reduced: boolean; onSatellite?: () => void }
 const D = Math.PI / 180
 
-export function Globe({ places, selected, onSelect, reduced }: Props) {
+export function Globe({ places, selected, onSelect, reduced, onSatellite }: Props) {
   const glRef = useRef<HTMLCanvasElement>(null)
   const uiRef = useRef<HTMLCanvasElement>(null)
   const st = useRef({
@@ -85,11 +85,15 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
     places,
     reduced,
     onSelect,
+    onSat: onSatellite,
+    sat: null as null | { x: number; y: number; vis: boolean },
+    spin: 0,
   })
   st.current.sel = selected
   st.current.places = places
   st.current.reduced = reduced
   st.current.onSelect = onSelect
+  st.current.onSat = onSatellite
 
   // fly to the selected place: yaw = -lon, pitch = lat puts it in the middle
   useEffect(() => {
@@ -193,6 +197,12 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
         s.vel[1] *= Math.pow(0.93, dt / 16)
         if (!s.reduced && now - s.idleAt > 4000) s.rot[0] -= 0.00006 * dt
       }
+      // easter egg: a double click sends the planet for a quick spin
+      if (s.spin > 0) {
+        const k = Math.min(s.spin, dt * 0.012)
+        s.rot[0] += k
+        s.spin -= k
+      }
       if (gl && prog && ready) {
         gl.uniform2f(uRes, W, H)
         gl.uniform1f(uDpr, dpr)
@@ -239,6 +249,48 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
           ctx.fillText(p.name, lx + 8, ly + 16.5)
         }
       }
+
+      // a small satellite on an inclined orbit, hidden while it passes behind the planet
+      {
+        const R = radius()
+        const th = (s.reduced ? 0.6 : now / 1000) * 0.22
+        const I = 0.42
+        const r = 1.32
+        const x = r * Math.cos(th), y = r * Math.sin(th) * Math.sin(I), z = r * Math.sin(th) * Math.cos(I)
+        const vis = z > 0 || Math.hypot(x, y) > 1.02
+        const sx = W / 2 + x * R, sy = H / 2 - y * R
+        s.sat = { x: sx, y: sy, vis }
+        if (vis) {
+          const sc = 0.8 + 0.25 * (z / r)
+          const ang = Math.atan2(-Math.cos(th) * Math.sin(I), -Math.sin(th)) * 0.3
+          ctx.save()
+          ctx.translate(sx, sy)
+          ctx.rotate(ang)
+          ctx.scale(sc, sc)
+          ctx.globalAlpha = z < 0 ? 0.55 : 1
+          ctx.fillStyle = '#2f5bd6'
+          ctx.fillRect(-15, -3.5, 10, 7)
+          ctx.fillRect(5, -3.5, 10, 7)
+          ctx.strokeStyle = 'rgba(190,210,255,0.8)'
+          ctx.lineWidth = 0.6
+          for (const ox of [-15, 5]) for (let i = 1; i < 3; i++) ctx.strokeRect(ox + (i * 10) / 3 - 0.3, -3.5, 0.01, 7)
+          ctx.fillStyle = '#d9d4c7'
+          ctx.fillRect(-5, -4, 10, 8)
+          ctx.fillStyle = '#9a8f7a'
+          ctx.fillRect(-1, -6.5, 2, 3)
+          ctx.globalAlpha = 1
+          if (Math.floor(now / 600) % 2 === 0) {
+            ctx.fillStyle = '#ff5eaa'
+            ctx.shadowColor = '#ff5eaa'
+            ctx.shadowBlur = 8
+            ctx.beginPath()
+            ctx.arc(0, -7, 1.4, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.shadowBlur = 0
+          }
+          ctx.restore()
+        }
+      }
     }
     raf = requestAnimationFrame(frame)
 
@@ -268,7 +320,7 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
       if (!s.drag) {
         const h = pick(e)
         s.hover = h
-        cu.style.cursor = h ? 'pointer' : 'grab'
+        cu.style.cursor = h || onSatellite(e) ? 'pointer' : 'grab'
         return
       }
       const k = 2.4 / Math.max(240, Math.min(W, H))
@@ -279,15 +331,28 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
       s.drag = { x: e.clientX, y: e.clientY, moved: s.drag.moved + Math.abs(dx) + Math.abs(dy) }
       s.idleAt = performance.now()
     }
+    const onSatellite = (e: PointerEvent) => {
+      if (!s.sat?.vis) return false
+      const b = cu.getBoundingClientRect()
+      return Math.hypot(s.sat.x - (e.clientX - b.left), s.sat.y - (e.clientY - b.top)) < 20
+    }
     const up = (e: PointerEvent) => {
       const moved = s.drag?.moved ?? 0
       s.drag = null
+      if (moved < 0.01 && onSatellite(e)) {
+        s.onSat?.()
+        return
+      }
       if (moved < 0.01) {
         const p = pick(e)
         if (p) s.onSelect(p)
       }
     }
     const cancel = () => (s.drag = null)
+    const dbl = () => {
+      if (!s.reduced) s.spin += Math.PI * 2
+    }
+    cu.addEventListener('dblclick', dbl)
     const leave = () => (s.hover = null)
     cu.addEventListener('pointerdown', down)
     cu.addEventListener('pointermove', move)
