@@ -257,9 +257,14 @@ export class Lens {
     this.canvas.width = Math.round(w * dpr)
     this.canvas.height = Math.round(h * dpr)
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height)
+    // setting width/height clears the buffer; repaint now so the browser never composites an empty frame
+    if (this.last) this.draw(this.last.s, this.last.t)
   }
 
+  last: { s: LensState; t: number } | null = null
+
   draw(s: LensState, time: number) {
+    this.last = { s, t: time }
     const gl = this.gl
     const u = this.u
     gl.uniform2f(u.uRes, this.w, this.h)

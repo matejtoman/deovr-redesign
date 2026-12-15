@@ -85,6 +85,12 @@ function Worlds({ onPick }: { onPick: (tag: string) => void }) {
   )
 }
 
+const chipGroups: { label: string; keys: FilterKey[] }[] = [
+  { label: 'Format', keys: ['180', '360', 'flat', 'passthrough'] },
+  { label: 'Depth and resolution', keys: ['3d', '8k'] },
+  { label: 'Length and comfort', keys: ['short', 'comfort'] },
+]
+
 export default function Discovery() {
   const { reducedMotion } = useStore()
   const [feed, setFeed] = useState<Feed>('for-you')
@@ -163,54 +169,83 @@ export default function Discovery() {
   const featured = get('0mpjdi')
   const fraff = videos.filter((v) => v.sections.some((s) => s.startsWith('FRAFF')))
   const top5 = [...videos].filter((v) => !heroIds.has(v.id)).sort((a, b) => trendScore(b) - trendScore(a)).slice(0, 5)
-  const used = new Set([...forYou.map((v) => v.id), featured.id, ...fraff.map((v) => v.id), ...top5.map((v) => v.id), ...heroIds, ...resumeIds])
+  // Picked for you: tile shape follows the format. Tall for 180°, a panorama strip for 360°, 16:9 for Screen.
+  const top5Ids = new Set(top5.map((v) => v.id))
+  const pool = forYou.filter((v) => !top5Ids.has(v.id) && !resumeIds.has(v.id))
+  const taken = new Set<string>()
+  const take = (list: Video[], test: (v: Video) => boolean) => {
+    const v = list.find((x) => !taken.has(x.id) && test(x)) ?? list.find((x) => !taken.has(x.id))!
+    taken.add(v.id)
+    return v
+  }
+  const is180 = (v: Video) => v.screen === 'immersive' && v.fov === 180
+  const is360 = (v: Video) => v.screen === 'immersive' && v.fov === 360
+  const flats = [...pool, ...videos.filter((v) => !heroIds.has(v.id) && !top5Ids.has(v.id) && !v.sections.some((s) => s.startsWith('FRAFF')))]
+  const mosaic: { v: Video; slot: string }[] = [
+    { v: take(pool, is180), slot: 'tall-a' },
+    { v: take(flats, (v) => v.screen === 'flat'), slot: 'screen-a' },
+    { v: take(flats, (v) => v.screen === 'flat'), slot: 'screen-b' },
+    { v: take(pool, is180), slot: 'tall-b' },
+    { v: take(pool, is360), slot: 'strip' },
+    { v: take(pool, is180), slot: 's1' },
+    { v: take(pool, is360), slot: 's2' },
+    { v: take(pool, is180), slot: 's3' },
+  ]
+  const used = new Set([...forYou.map((v) => v.id), ...taken, featured.id, ...fraff.map((v) => v.id), ...top5.map((v) => v.id), ...heroIds, ...resumeIds])
   const rest = [...videos].filter((v) => !used.has(v.id)).sort((a, b) => trendScore(b) - trendScore(a))
 
   return (
     <div className="discovery" id="discovery">
       <div ref={sentinel} className="disc-sentinel" aria-hidden />
       <div className={`disc-bar ${stuck ? 'is-stuck' : ''}`} ref={barRef}>
-        <div className="seg" role="tablist" aria-label="Feed">
-          {feeds.map((f) => (
-            <button
-              key={f.id}
-              role="tab"
-              aria-selected={feed === f.id}
-              className={feed === f.id ? 'is-on' : ''}
-              onClick={() => {
-                setFeed(f.id)
-                setWorld(null)
-                setMore(12)
-                scrollToBar()
-              }}
-            >
-              {feed === f.id && !reducedMotion && <motion.span layoutId="seg-pill" className="seg__pill" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
-              <span>{f.label}</span>
-            </button>
-          ))}
+        <div className="disc-bar__top">
+          <div className="feeds" role="tablist" aria-label="Feed">
+            {feeds.map((f) => (
+              <button
+                key={f.id}
+                role="tab"
+                aria-selected={feed === f.id}
+                className={feed === f.id ? 'is-on' : ''}
+                onClick={() => {
+                  setFeed(f.id)
+                  setWorld(null)
+                  setMore(12)
+                  scrollToBar()
+                }}
+              >
+                {f.label}
+                {feed === f.id && (reducedMotion ? <span className="feeds__line" /> : <motion.span layoutId="feed-line" className="feeds__line" transition={{ type: 'spring', stiffness: 520, damping: 42 }} />)}
+              </button>
+            ))}
+          </div>
+          <span className="disc-bar__count mono" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? 'video' : 'videos'}
+          </span>
         </div>
-        <span className="disc-bar__sep" aria-hidden />
-        <div className="chips" role="group" aria-label="Format filters">
+        <div className="chips" role="group" aria-label="Filters">
           {world && (
             <button className="chip is-on is-world" onClick={() => setWorld(null)} aria-label={`Remove ${worldName} filter`}>
               {worldName}
               <IconClose size={14} />
             </button>
           )}
-          {filterDefs.map((f) => {
-            const on = filters.has(f.key)
-            const n = counts[f.key]
-            return (
-              <button key={f.key} className={`chip ${on ? 'is-on' : ''}`} aria-pressed={on} disabled={!on && n === 0} onClick={() => toggle(f.key)} title={f.hint || undefined}>
-                <FilterGlyph k={f.key} />
-                {f.label}
-              </button>
-            )
-          })}
+          {chipGroups.map((g) => (
+            <div className="chips__group" key={g.label} role="group" aria-label={g.label}>
+              {filterDefs
+                .filter((f) => g.keys.includes(f.key))
+                .map((f) => {
+                  const on = filters.has(f.key)
+                  const n = counts[f.key]
+                  return (
+                    <button key={f.key} className={`chip ${on ? 'is-on' : ''}`} aria-pressed={on} disabled={!on && n === 0} onClick={() => toggle(f.key)} title={f.hint || undefined}>
+                      <FilterGlyph k={f.key} />
+                      {f.label}
+                    </button>
+                  )
+                })}
+            </div>
+          ))}
         </div>
-        <span className="disc-bar__count mono" aria-live="polite">
-          {filtered.length} {filtered.length === 1 ? 'video' : 'videos'}
-        </span>
       </div>
 
       {browsing ? (
@@ -228,11 +263,17 @@ export default function Discovery() {
               <h2 id="picked-h">Picked for you</h2>
               <p className="shelf__note">Because you watch 180° 3D travel</p>
             </div>
-            <div className="grid grid--bento">
-              <VideoCard v={featured} variant="feature" eager />
-              {forYou.slice(0, 8).map((v) => (
-                <VideoCard key={v.id} v={v} />
-              ))}
+            <div className="mosaic-wrap">
+              <div className="mosaic">
+                <div className="mosaic__slot" data-slot="feature">
+                  <VideoCard v={featured} variant="feature" eager />
+                </div>
+                {mosaic.map(({ v, slot }) => (
+                  <div className="mosaic__slot" data-slot={slot} key={v.id}>
+                    <VideoCard v={v} variant={slot === 'strip' ? 'strip' : 'tile'} />
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
 
@@ -263,7 +304,7 @@ export default function Discovery() {
             <ol className="top5__row">
               {top5.map((v, i) => (
                 <li key={v.id}>
-                  <span className="top5__n" aria-hidden>
+                  <span className="top5__n" aria-hidden style={{ ['--img' as string]: `url(${new URL(media.hd(v), location.href).href})` }}>
                     {i + 1}
                   </span>
                   <VideoCard v={v} />

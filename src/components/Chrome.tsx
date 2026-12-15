@@ -72,6 +72,10 @@ export function TopBar() {
             <span />
           </span>
         </button>
+        <a className="tbtn" href="https://creator.deovr.com/" target="_blank" rel="noreferrer">
+          <IconUpload size={19} />
+          <span>Upload</span>
+        </a>
         <button
           className="tbtn tbtn--icon"
           role="switch"
@@ -82,10 +86,6 @@ export function TopBar() {
         >
           {mode === 'light' ? <IconMoon size={19} /> : <IconSun size={19} />}
         </button>
-        <a className="tbtn" href="https://creator.deovr.com/" target="_blank" rel="noreferrer">
-          <IconUpload size={19} />
-          <span>Upload</span>
-        </a>
         <button className="avatar" aria-label="Your account">
           M
         </button>

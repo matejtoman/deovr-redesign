@@ -4,7 +4,7 @@ import { averageColor, Lens, loadImage, type LensState, type Source } from '../l
 import { easeInOutQuart, easeOutCubic, INTRO_MS, INTRO_UI_AT, lerp, seg } from '../lens/timeline'
 import { get, heroMedia, heroPicks, type HeroPick } from '../data/catalog'
 import { useStore } from '../lib/store'
-import { FovGlyph, IconBookmark, IconDrag, IconMotion, IconPlay, IconSend, StereoGlyph, Wordmark } from './Icons'
+import { FovGlyph, IconDrag, IconMotion, IconPlay, IconSend, StereoGlyph, Wordmark } from './Icons'
 
 const SLIDE_MS = 12000 // one full loop of each clip
 const SWAP_MS = 1150
@@ -23,7 +23,7 @@ type VideoWithRVFC = HTMLVideoElement & { requestVideoFrameCallback?: (cb: () =>
 type Props = { skipIntro: boolean; onPhase: (p: 'intro' | 'live') => void }
 
 export default function Hero({ skipIntro, onPhase }: Props) {
-  const { reducedMotion, headset, openQuickView, toggleLater, later } = useStore()
+  const { reducedMotion, headset, openQuickView } = useStore()
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const winRef = useRef<HTMLDivElement>(null)
@@ -129,8 +129,36 @@ export default function Hero({ skipIntro, onPhase }: Props) {
       console.warn('Lens: WebGL unavailable, using a still image', err)
       setGlFailed(true)
     }
+    const boot = (window as unknown as { __boot?: { set: (p: number, l?: string) => void; done: () => void } }).__boot
+    const total = heroPicks.length
+    let got = 0
+    boot?.set(0.3, 'Loading VR180 footage <b>0 of ' + total + '</b>')
     playVideo(0)
-    Promise.all(heroPicks.map((p) => loadImage(heroMedia.poster(p.id)))).then((imgs) => {
+    // the first clip should already move when the lenses open; never wait more than 5 s for it
+    const firstClip = new Promise<void>((res) => {
+      const v = ensureVideo(0)
+      if (v.readyState >= 3) return res()
+      const ok = () => res()
+      v.addEventListener('canplay', ok, { once: true })
+      v.addEventListener('error', ok, { once: true })
+      window.setTimeout(ok, 5000)
+    })
+    const posters = Promise.all(
+      heroPicks.map((p) =>
+        loadImage(heroMedia.poster(p.id)).then((img) => {
+          got++
+          boot?.set(0.3 + (0.45 * got) / total, 'Loading VR180 footage <b>' + got + ' of ' + total + '</b>')
+          return img
+        }),
+      ),
+    ).then(async (imgs) => {
+      boot?.set(0.82, 'Buffering the first clip')
+      await firstClip
+      boot?.set(1, 'Ready')
+      boot?.done()
+      return imgs
+    })
+    posters.then((imgs) => {
       if (!alive) return
       r.posters = imgs
       r.lens?.upload(0, imgs[0], srcOf(heroPicks[0]))
@@ -138,7 +166,7 @@ export default function Hero({ skipIntro, onPhase }: Props) {
       applyAmbient(imgs[0])
       measure()
       if (r.phase === 'intro' && !reducedMotion) {
-        r.introStart = performance.now()
+        r.introStart = performance.now() + 450 // let the boot loader fade first
         Object.assign(r.s, { eyes: 1, lensR: 0, rim: 1, bright: 0, shade: 0, radius: 0, focus: 1, barrel: 0.5, zoom: 1.3 })
       } else {
         r.phase = 'live'
@@ -443,14 +471,6 @@ export default function Hero({ skipIntro, onPhase }: Props) {
               <IconSend size={20} />
               Send to headset
             </button>
-            <button
-              className="btn btn--icon btn--glass"
-              aria-pressed={later.has(v.id)}
-              aria-label={later.has(v.id) ? 'Remove from Watch later' : 'Save to Watch later'}
-              onClick={() => toggleLater(v.id)}
-            >
-              <IconBookmark size={20} filled={later.has(v.id)} />
-            </button>
           </div>
         </div>
 
@@ -458,25 +478,35 @@ export default function Hero({ skipIntro, onPhase }: Props) {
           <div className="hero__tabs" role="tablist" aria-label="Choose a staff pick">
             {heroPicks.map((p, i) => {
               const x = get(p.id)
+              const on = i === index
               return (
-                <button key={p.id} role="tab" aria-selected={i === index} className={`pick ${i === index ? 'is-on' : ''}`} onClick={() => goTo(i)}>
-                  <img src={heroMedia.poster(p.id)} alt="" loading="lazy" />
-                  <span className="pick__bar">{i === index && <span ref={barRef} className="pick__fill" />}</span>
-                  <span className="pick__t">{x.title}</span>
-                </button>
+                <div className={`pick-wrap ${on ? 'is-on' : ''}`} key={p.id}>
+                  <button role="tab" aria-selected={on} className={`pick ${on ? 'is-on' : ''}`} onClick={() => goTo(i)}>
+                    <img src={heroMedia.poster(p.id)} alt="" loading="lazy" />
+                    {!on && (
+                      <span className="pick__ctl pick__ctl--hint" aria-hidden>
+                        <IconPlay size={12} />
+                      </span>
+                    )}
+                    <span className="pick__bar">{on && <span ref={barRef} className="pick__fill" />}</span>
+                    <span className="pick__t">{x.title}</span>
+                  </button>
+                  {on && (
+                    <button className="pick__ctl" onClick={() => setPaused((q) => !q)} aria-label={paused ? 'Resume' : 'Pause'} aria-pressed={paused}>
+                      {paused ? (
+                        <IconPlay size={12} />
+                      ) : (
+                        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden>
+                          <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                          <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                        </svg>
+                      )}
+                    </button>
+                  )}
+                </div>
               )
             })}
           </div>
-          <button className="pick__pause" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Resume' : 'Pause'} aria-pressed={paused}>
-            {paused ? (
-              <IconPlay size={14} />
-            ) : (
-              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden>
-                <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
-                <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
-              </svg>
-            )}
-          </button>
         </div>
       </div>
     </section>

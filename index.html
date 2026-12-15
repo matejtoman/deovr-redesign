@@ -12,9 +12,43 @@
     <meta property="og:title" content="DeoVR, redesigned" />
     <meta property="og:description" content="Homepage and video discovery concept for DeoVR, by Matej Toman." />
     <meta property="og:image" content="og.jpg" />
-    <link rel="preload" as="image" href="media/hd/d6njxk.jpg" />
+    <link rel="preload" as="image" href="media/vr/d6njxk.jpg" />
+    <style>
+      #boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;background:#000;color:#fff;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;transition:opacity .6s cubic-bezier(.22,1,.36,1)}
+      #boot.is-done{opacity:0;pointer-events:none}
+      #boot svg{height:26px;opacity:.95}
+      .boot__bar{width:11rem;height:2px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+      .boot__bar i{display:block;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(var(--p,.04));transition:transform .5s cubic-bezier(.22,1,.36,1);animation:bootIn 3s cubic-bezier(.22,1,.36,1) both}
+      @keyframes bootIn{from{transform:scaleX(.02)}to{transform:scaleX(.28)}}
+      #boot[data-live] .boot__bar i{animation:none}
+      .boot__t{margin:0;color:rgba(255,255,255,.55);letter-spacing:.02em;min-height:1.4em;text-align:center}
+      .boot__t b{color:#fff;font-weight:500}
+      @media (prefers-reduced-motion:reduce){.boot__bar i{animation:none;transition:none}}
+    </style>
   </head>
   <body>
+    <div id="boot" role="status" aria-live="polite">
+      <svg viewBox="36 9 63 16" fill="currentColor" aria-label="DeoVR" role="img"><path d="M55.46 13.262q2.657.001 4.007 1.523 1.35 1.524 1.349 4.447v.491h-7.527q0 1.043.645 1.648.645.603 1.605.601 1.451-.001 1.86-1.061h3.334q-.451 1.655-1.79 2.587-1.338.93-3.487.931-1.677 0-2.902-.704v-.003a4.7 4.7 0 0 1-1.88-1.973q-.654-1.269-.653-2.903c0-1.09.21-1.977.633-2.823a4.83 4.83 0 0 1 1.871-2.014q1.238-.746 2.934-.747m11.647 0c1.144 0 2.116.234 2.954.697a4.74 4.74 0 0 1 1.93 1.954q.675 1.257.676 2.893c0 1.09-.224 2.082-.676 2.934a4.75 4.75 0 0 1-1.942 1.982c-.846.472-1.846.704-3.005.704s-2.115-.233-2.953-.696l-.003.003a4.74 4.74 0 0 1-1.932-1.953q-.673-1.258-.675-2.914 0-1.657.675-2.925a4.78 4.78 0 0 1 1.955-1.974q1.278-.706 2.996-.705m11.464 6.442h.04L81.394 9.46h3.885l-4.743 14.62h-3.885L71.784 9.46h4.028zM42.661 9.46q3.067 0 4.793 1.91 1.728 1.915 1.727 5.408c0 2.329-.545 4.146-1.636 5.407q-1.636 1.891-4.683 1.892H36.18V9.46zm50.462 0q2.454.001 3.834 1.093 1.38 1.094 1.38 3.078 0 1.493-.778 2.423t-2.187 1.239v.04q1.146.203 1.739.99.593.788.786 1.738t.275 2.238q.061.818.122 1.164.06.35.247.41v.204H94.72q-.144-.144-.194-.492a9 9 0 0 1-.07-1.022 13 13 0 0 0-.174-1.8 2.5 2.5 0 0 0-.613-1.247q-.48-.532-1.463-.531h-2.289v5.092h-3.68V9.46zm-26.039 6.26c-.721 0-1.3.27-1.698.806q-.593.809-.594 2.32.002 1.513.594 2.32.592.808 1.698.806c.739 0 1.281-.27 1.676-.806q.592-.809.594-2.32-.001-1.511-.594-2.32t-1.676-.807m-27.223 5.355h2.351q3.21 0 3.209-4.294c0-2.863-1.07-4.313-3.209-4.314H39.86zm15.595-5.438c-.642 0-1.13.176-1.514.53q-.572.533-.632 1.535h4.21q0-1.002-.55-1.535-.553-.53-1.514-.53m34.46.346h2.494q1.125 0 1.687-.429.562-.43.562-1.329t-.562-1.329q-.562-.43-1.687-.429h-2.494z"/></svg>
+      <div class="boot__bar" aria-hidden="true"><i></i></div>
+      <p class="boot__t">Loading DeoVR</p>
+    </div>
+    <script>
+      /* boot status: the page reports what it is loading until the first frame is ready */
+      window.__boot = {
+        set: function (p, label) {
+          var b = document.getElementById('boot'); if (!b) return
+          b.setAttribute('data-live', '')
+          b.querySelector('.boot__bar i').style.setProperty('--p', String(Math.max(0.04, Math.min(1, p))))
+          if (label) b.querySelector('.boot__t').innerHTML = label
+        },
+        done: function () {
+          var b = document.getElementById('boot'); if (!b || b.classList.contains('is-done')) return
+          this.set(1)
+          setTimeout(function () { b.classList.add('is-done') }, 250)
+          setTimeout(function () { b.remove() }, 1000)
+        }
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

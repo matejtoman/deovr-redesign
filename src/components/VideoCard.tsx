@@ -1,13 +1,13 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { fmtTime, fovLabel, media, TIMELINE_FRAMES, type Video } from '../data/catalog'
 import { useStore } from '../lib/store'
-import { FovGlyph, IconBookmark, IconFlash, IconMotion, IconPlay, IconSend, StereoGlyph } from './Icons'
+import { FovGlyph, IconFlash, IconMotion, IconPlay, IconSend, StereoGlyph } from './Icons'
 
 let activeStop: (() => void) | null = null
 
 type Props = {
   v: Video
-  variant?: 'grid' | 'feature' | 'wide' | 'resume'
+  variant?: 'grid' | 'feature' | 'wide' | 'resume' | 'tile' | 'strip'
   progress?: number
   rank?: number
   eager?: boolean
@@ -25,7 +25,7 @@ export function SpecPill({ v, small }: { v: Video; small?: boolean }) {
 }
 
 function VideoCardBase({ v, variant = 'grid', progress, rank, eager }: Props) {
-  const { headset, openQuickView, toggleLater, later, reducedMotion } = useStore()
+  const { headset, openQuickView, reducedMotion } = useStore()
   const thumbRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const timer = useRef(0)
@@ -105,7 +105,6 @@ function VideoCardBase({ v, variant = 'grid', progress, rank, eager }: Props) {
 
   const open = (el: HTMLElement) => openQuickView(v.id, el)
   const frame = scrub !== null ? Math.floor(scrub * TIMELINE_FRAMES) : 0
-  const saved = later.has(v.id)
   const big = variant === 'feature'
   const comfort = v.motionWarning || v.flashWarning
 
@@ -125,7 +124,7 @@ function VideoCardBase({ v, variant = 'grid', progress, rank, eager }: Props) {
       <div className="card__media" ref={thumbRef} onPointerMove={onMove}>
         <div className="card__look">
           <img
-            src={big || variant === 'wide' ? media.hd(v) : media.thumb(v)}
+            src={big || variant === 'wide' || variant === 'tile' || variant === 'strip' ? media.hd(v) : media.thumb(v)}
             alt=""
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
@@ -151,16 +150,9 @@ function VideoCardBase({ v, variant = 'grid', progress, rank, eager }: Props) {
         )}
         {v.hasTimeline && <span className="card__timeline" style={{ ['--s' as string]: scrub ?? 0 }} aria-hidden />}
         <div className="card__quick">
-          <button
-            className="qbtn"
-            aria-label={saved ? `Remove ${v.title} from Watch later` : `Save ${v.title} to Watch later`}
-            aria-pressed={saved}
-            onClick={() => toggleLater(v.id)}
-          >
-            <IconBookmark size={18} filled={saved} />
-          </button>
-          <button className="qbtn" aria-label={`Send ${v.title} to headset`} onClick={(e) => openQuickView(v.id + '#send', e.currentTarget)}>
-            <IconSend size={18} />
+          <button className="qbtn qbtn--label" aria-label={`Send ${v.title} to headset`} onClick={(e) => openQuickView(v.id + '#send', e.currentTarget)}>
+            <IconSend size={16} />
+            <span aria-hidden>Send to headset</span>
           </button>
         </div>
         {/* full-card hit area; the quick buttons sit above it */}
