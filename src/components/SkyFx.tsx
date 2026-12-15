@@ -110,13 +110,15 @@ export function SkyFx({ reduced, onUfo }: { reduced: boolean; onUfo: () => void 
           key={ufo.id}
           className={`ufo ${ufo.dir < 0 ? 'ufo--rev' : ''}`}
           style={{ top: `${ufo.top}%` }}
-          onAnimationEnd={() => setUfo(null)}
+          onAnimationEnd={(e) => e.target === e.currentTarget && setUfo(null)}
           onClick={() => {
             onUfo()
             setUfo(null)
           }}
           aria-label="Unidentified flying object"
         >
+          <span className="ufo__jet ufo__jet--dust" aria-hidden />
+          <span className="ufo__jet" aria-hidden />
           <svg width="46" height="22" viewBox="0 0 46 22" aria-hidden>
             <ellipse cx="23" cy="9" rx="8" ry="6" fill="rgba(170,220,255,0.55)" stroke="rgba(220,240,255,0.9)" strokeWidth="0.8" />
             <ellipse cx="23" cy="13" rx="22" ry="5.5" fill="#c9c6d8" />
