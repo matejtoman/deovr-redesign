@@ -21,6 +21,19 @@
   --violet: #8a3ffc;
   --brand: linear-gradient(135deg, var(--pink), var(--violet));
   --ok: #4fd1a5;
+  --glass: rgb(10 9 18 / 0.72);
+  --pop: rgb(22 20 32 / 0.94);
+  --glass-btn: rgb(255 255 255 / 0.12);
+  --ctl-bg: rgb(20 18 30 / 0.42);
+  --ctl-line: rgb(255 255 255 / 0.12);
+  --btn-bg: #fff;
+  --btn-fg: #0a0912;
+  --on-t1: #0a0912;
+  --warn: #ffd7a8;
+  --warn-soft: #c9a27b;
+  --gold: #f3c985;
+  --rank: rgb(255 255 255 / 0.55);
+  --amb-k: 48%;
 
   --rail: 5.25rem;
   --top: 4.5rem;
@@ -40,6 +53,61 @@
   color-scheme: dark;
   transition: --amb 1.4s var(--ease);
   font-size: 16px;
+}
+
+/* Light mode. .on-dark keeps the dark tokens inside the hero and over imagery */
+:root[data-mode='light'] {
+  color-scheme: light;
+  --bg: #f4f3f8;
+  --s1: #ffffff;
+  --s2: #eae8f1;
+  --s3: #dcd9e6;
+  --line: rgb(20 18 28 / 0.08);
+  --line-2: rgb(20 18 28 / 0.15);
+  --t1: #14121c;
+  --t2: #55516a;
+  --t3: #77738a;
+  --glass: rgb(250 249 252 / 0.8);
+  --pop: rgb(255 255 255 / 0.96);
+  --glass-btn: rgb(20 18 28 / 0.06);
+  --ctl-bg: rgb(20 18 28 / 0.05);
+  --ctl-line: rgb(20 18 28 / 0.12);
+  --btn-bg: #14121c;
+  --btn-fg: #fff;
+  --on-t1: #fff;
+  --warn: #9a5b12;
+  --warn-soft: #a0703f;
+  --gold: #946313;
+  --rank: rgb(20 18 28 / 0.35);
+  --amb-k: 22%;
+}
+.on-dark,
+.card__media,
+.world,
+.next__card,
+.qv__close,
+.avatar,
+.toast-wrap .is-dark {
+  color-scheme: dark;
+  --bg: #0a0912;
+  --s1: #13111c;
+  --s2: #1c1a28;
+  --s3: #262338;
+  --line: rgb(255 255 255 / 0.08);
+  --line-2: rgb(255 255 255 / 0.14);
+  --t1: #f4f2fa;
+  --t2: #a7a3b8;
+  --t3: #77738a;
+  --glass: rgb(10 9 18 / 0.72);
+  --pop: rgb(22 20 32 / 0.94);
+  --glass-btn: rgb(255 255 255 / 0.12);
+  --ctl-bg: rgb(20 18 30 / 0.42);
+  --ctl-line: rgb(255 255 255 / 0.12);
+  --btn-bg: #fff;
+  --btn-fg: #0a0912;
+  --on-t1: #0a0912;
+  --warn: #ffd7a8;
+  color: var(--t1);
 }
 
 /* Headset view: everything is in rem, so one root size scales type, targets and spacing */
@@ -79,7 +147,7 @@ body::before {
   inset: 0 0 auto 0;
   height: 150vh;
   background:
-    radial-gradient(60% 55% at 62% 8%, color-mix(in oklab, var(--amb) 48%, transparent), transparent 72%),
+    radial-gradient(60% 55% at 62% 8%, color-mix(in oklab, var(--amb) var(--amb-k), transparent), transparent 72%),
     radial-gradient(45% 40% at 12% 30%, color-mix(in oklab, var(--amb) 18%, transparent), transparent 70%);
   pointer-events: none;
   z-index: -1;
@@ -195,8 +263,8 @@ ol {
   transform: scale(0.97);
 }
 .btn--primary {
-  background: #fff;
-  color: #0a0912;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   padding-left: 1.2rem;
 }
 .btn--primary svg {
@@ -206,7 +274,7 @@ ol {
   background: #ece9f6;
 }
 .btn--glass {
-  background: rgb(255 255 255 / 0.12);
+  background: var(--glass-btn);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
@@ -342,7 +410,7 @@ ol {
 }
 .topbar.is-solid {
   margin-top: 0;
-  background: rgb(10 9 18 / 0.72);
+  background: var(--glass);
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   backdrop-filter: blur(22px) saturate(1.5);
   border-bottom-color: var(--line);
@@ -362,10 +430,10 @@ ol {
   gap: 0.6rem;
   padding: 0 0.5rem 0 1rem;
   color: var(--t2);
-  background: rgb(20 18 30 / 0.42);
+  background: var(--ctl-bg);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--ctl-line);
   transition: background-color 0.2s, box-shadow 0.2s;
 }
 .search:hover {
@@ -400,10 +468,10 @@ ol {
   gap: 0.55rem;
   font-size: 0.875rem;
   font-weight: 540;
-  background: rgb(20 18 30 / 0.42);
+  background: var(--ctl-bg);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--ctl-line);
   transition: background-color 0.2s;
 }
 .hsw:hover,
@@ -440,7 +508,7 @@ ol {
   border-radius: 50%;
   background: linear-gradient(140deg, #3b3556, #26223a);
   font-weight: 640;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--ctl-line);
 }
 
 /* intro: chrome waits until the lens has settled */
@@ -646,7 +714,7 @@ ol {
   font-size: 0.9375rem;
 }
 .specs__warn {
-  color: #ffd7a8;
+  color: var(--warn);
 }
 .hero__actions {
   display: flex;
@@ -770,7 +838,7 @@ ol {
   transition: background-color 0.3s var(--ease), box-shadow 0.3s;
 }
 .disc-bar.is-stuck {
-  background: rgb(10 9 18 / 0.72);
+  background: var(--glass);
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   backdrop-filter: blur(22px) saturate(1.5);
   box-shadow: 0 1px 0 var(--line);
@@ -797,7 +865,7 @@ ol {
   color: var(--t1);
 }
 .seg button.is-on {
-  color: #0a0912;
+  color: var(--on-t1);
 }
 .seg button > span:last-child {
   position: relative;
@@ -856,7 +924,7 @@ ol {
 }
 .chip.is-world {
   background: var(--t1);
-  color: #0a0912;
+  color: var(--on-t1);
   box-shadow: none;
 }
 .chip:disabled {
@@ -1245,10 +1313,10 @@ ol {
   color: var(--t3);
 }
 .flag--icon {
-  color: #c9a27b;
+  color: var(--warn-soft);
 }
 .flag--premium {
-  color: #f3c985;
+  color: var(--gold);
   font-weight: 560;
   font-size: 0.6875rem;
   letter-spacing: 0.02em;
@@ -1628,7 +1696,7 @@ ol {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #ffd7a8;
+  color: var(--warn);
 }
 .qv__rel {
   padding: 1rem 2.25rem 2.25rem;
@@ -1734,7 +1802,7 @@ ol {
   display: grid;
   place-items: center;
   background: var(--ok);
-  color: #0a0912;
+  color: var(--on-t1);
   flex: none;
 }
 .pair__doneT {
@@ -1779,7 +1847,7 @@ ol {
   max-height: 78vh;
   overflow: auto;
   border-radius: 1.25rem;
-  background: rgb(22 20 32 / 0.92);
+  background: var(--pop);
   -webkit-backdrop-filter: blur(30px) saturate(1.4);
   backdrop-filter: blur(30px) saturate(1.4);
   box-shadow: 0 40px 100px -20px rgb(0 0 0 / 0.85), inset 0 0 0 1px var(--line-2);
@@ -1974,8 +2042,8 @@ ol {
 .toast {
   padding: 0.8rem 1.15rem;
   border-radius: 0.9rem;
-  background: rgb(244 242 250 / 0.96);
-  color: #0a0912;
+  background: var(--t1);
+  color: var(--bg);
   font-weight: 540;
   font-size: 0.9rem;
   box-shadow: 0 20px 50px -15px rgb(0 0 0 / 0.7);
@@ -2165,7 +2233,7 @@ ol {
     z-index: 45;
     justify-content: space-around;
     padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
-    background: rgb(10 9 18 / 0.82);
+    background: var(--glass);
     -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
     border-top: 1px solid var(--line);
@@ -2272,7 +2340,7 @@ ol {
   font-stretch: 125%;
   letter-spacing: -0.08em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.55);
+  -webkit-text-stroke: 1.5px var(--rank);
   margin-right: -0.9rem;
   /* bottom of the numeral meets the bottom of the thumbnail */
   margin-top: calc((100cqw - 3.5rem) * 9 / 16 - 5.2rem);
@@ -2282,7 +2350,7 @@ ol {
   min-width: 4.2rem;
 }
 .top5__row li:first-child .top5__n {
-  color: #fff;
+  color: var(--t1);
   -webkit-text-stroke: 0;
 }
 .top5__row .card {
@@ -2415,4 +2483,216 @@ ol {
   .hero__tabs {
     flex: 1;
   }
+}
+
+
+/* ==========================================================================
+   Round 2: ornament navigation, first-load framing, intro wordmark
+   ========================================================================== */
+:root {
+  --rail: 5.75rem; /* gutter that holds the floating ornament */
+  --hero-h: clamp(34rem, calc(100svh - 7.25rem), 60rem);
+}
+:root[data-headset='on'] {
+  --rail: 6.5rem;
+  --hero-h: clamp(32rem, calc(100svh - 8.5rem), 52rem);
+}
+.hero,
+:root[data-headset='on'] .hero {
+  height: var(--hero-h);
+}
+.hero__win {
+  left: var(--rail);
+  top: 1rem;
+  right: 1.25rem;
+  bottom: 0;
+}
+.topbar {
+  margin-top: 1rem;
+  padding: 0 calc(1.25rem + 1.5rem) 0 1.5rem;
+}
+.topbar.is-solid {
+  margin-top: 0;
+}
+.topbar__logo {
+  gap: 0.6rem;
+  align-items: center;
+  margin-left: 0;
+}
+.topbar__logo img {
+  width: 1.15rem;
+  height: auto;
+}
+.tbtn--icon {
+  width: 2.75rem;
+  padding: 0;
+  justify-content: center;
+}
+.hero__copy {
+  left: clamp(2rem, 4.6vw, 4.75rem);
+  bottom: clamp(2.25rem, 6.5vh, 4.25rem);
+  width: min(44rem, 56%);
+}
+.hero__title {
+  font-size: clamp(3.25rem, 6.2vw, 6.5rem);
+}
+.hero__picks {
+  right: clamp(1.5rem, 2.6vw, 2.5rem);
+  bottom: clamp(2.25rem, 6.5vh, 4.25rem);
+}
+.hero__hint {
+  right: 3rem;
+}
+.disc-sentinel {
+  height: 1.5rem;
+}
+
+/* ornament */
+.rail {
+  inset: auto;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  padding: 0.5rem;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 20px 50px -20px rgb(0 0 0 / 0.55);
+  display: block;
+}
+.rail ul {
+  gap: 0.3rem;
+}
+.rail__item {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--t2);
+  margin: 0;
+  text-align: left;
+}
+.rail__item:hover {
+  background: var(--glass-btn);
+  color: var(--t1);
+}
+.rail__item.is-on {
+  background: var(--t1);
+  color: var(--on-t1);
+}
+.rail__app svg {
+  color: var(--pink);
+}
+.rail__sep {
+  height: 1px;
+  margin: 0.3rem 0.55rem;
+  background: var(--line-2);
+}
+.rail__label {
+  position: absolute;
+  left: calc(100% + 0.9rem);
+  top: 50%;
+  transform: translate(-0.35rem, -50%);
+  white-space: nowrap;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.6rem;
+  background: var(--pop);
+  color: var(--t1);
+  font-size: 0.8125rem;
+  font-weight: 560;
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 10px 30px -10px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.25s var(--ease);
+}
+.rail__item:hover .rail__label,
+.rail__item:focus-visible .rail__label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+:root[data-headset='on'] .rail__item {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+:root[data-phase='intro'] .rail {
+  transform: translate(-0.75rem, -50%);
+}
+
+/* intro wordmark */
+.hero__caption {
+  bottom: auto;
+  top: calc(50svh + min(21svh, 21vw) + 2.5rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  color: #fff;
+}
+.hero__caption svg {
+  height: 1.6rem;
+  width: auto;
+}
+.hero__caption p {
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: rgb(255 255 255 / 0.6);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --rail: 0px;
+    --hero-h: calc(100svh - 6rem);
+  }
+  .hero__win {
+    left: 0.5rem;
+    right: 0.5rem;
+    top: 0.5rem;
+  }
+  .topbar {
+    padding: 0 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .hero__copy {
+    left: 1.25rem;
+    right: 1.25rem;
+    width: auto;
+    bottom: 7rem;
+  }
+  .hero__picks {
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.5rem;
+  }
+}
+
+/* the canvas is always one viewport tall: during the intro it fills the screen,
+   afterwards the window mask shows only the hero, and the picture never re-anchors */
+.hero {
+  isolation: auto;
+}
+.hero__canvas {
+  height: 100svh;
+  bottom: auto;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero__win {
+  z-index: 1;
+}
+.discovery,
+.foot {
+  transition: opacity 0.9s var(--ease) 0.2s;
+}
+:root[data-phase='intro'] .discovery,
+:root[data-phase='intro'] .foot {
+  opacity: 0;
+}
+
+.hsw,
+.tbtn {
+  white-space: nowrap;
 }

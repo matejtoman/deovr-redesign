@@ -7,12 +7,13 @@ Built end to end with Claude Code. No Figma.
 ## What to try
 
 - **The intro.** Two stereo lenses merge and open into the hero. It plays once per session; add `?intro` to the URL to see it again, or use "Replay intro" in the footer. Any click or key skips it.
-- **Drag the hero** to look around. Arrow keys work too.
+- **Drag the hero** to look around. It plays real VR180 footage from DeoVR (12 s loops cut from the 8K masters), rendered with a perspective camera, so dragging turns your head. Arrow keys work too.
 - **Hover a card.** It plays the real DeoVR preview clip and pans as if you turned your head. Move to the lower third of the thumbnail to scrub the timeline (free videos).
 - **Format filters.** 180°, 360°, 3D, 8K, Screen, Passthrough, Under 10 min, Comfortable.
 - **Worlds.** Every tile is a filter.
 - **Quick view.** Click a card. Try "Send to headset" for the pairing flow (simulated).
 - **Search.** Press Cmd+K, Ctrl+K or `/`.
+- **Light mode.** Sun icon in the top bar. Dark is the default.
 - **Headset view.** Toggle it in the top bar, or open with `?headset=1`. It turns on by itself in Quest, Pico and Vision Pro browsers.
 
 ## Data

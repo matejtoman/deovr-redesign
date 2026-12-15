@@ -54,13 +54,20 @@ export const media = {
 
 export const TIMELINE_FRAMES = 20
 
-/* Hero picks: chosen for clean, text-free key art that reads well through the lens */
-export const heroPicks: { id: string; line: string; kicker: string }[] = [
-  { id: 'd6njxk', kicker: 'Top pick', line: 'An FPV drone flight over a cascading waterfall and emerald valleys.' },
-  { id: 's4997e', kicker: 'Most watched in Space', line: 'Stand on the lunar surface in 8K, 180° and 3D. Ten quiet minutes.' },
-  { id: '9a8g6b', kicker: 'OLED showcase', line: 'Jellyfish drifting in true black. Made to test what your headset can show.' },
-  { id: 'w4fa5o', kicker: 'Top pick', line: 'Feet away from a research submarine on a Caribbean reef.' },
+/* Hero picks: real VR180 footage from each video, cut to a 12 s seamless loop.
+   equirect clips are a 120° x 100° crop of the left eye, so the camera can turn inside them. */
+export type HeroPick = { id: string; line: string; kicker: string; mode: 0 | 1; aspect: number; lon: number; lat: number }
+const D = Math.PI / 180
+export const heroPicks: HeroPick[] = [
+  { id: 'd6njxk', kicker: 'Top pick', line: 'An FPV drone flight over a cascading waterfall and emerald valleys.', mode: 1, aspect: 1.2, lon: 60 * D, lat: 50 * D },
+  { id: 's4997e', kicker: 'Most watched in Space', line: 'Stand on the lunar surface in 8K, 180° and 3D. Ten quiet minutes.', mode: 1, aspect: 1.2, lon: 60 * D, lat: 50 * D },
+  { id: '9a8g6b', kicker: 'OLED showcase', line: 'Sharks and jellyfish drifting in true black. Made to test what your headset can show.', mode: 0, aspect: 1920 / 824, lon: 1, lat: 1 },
+  { id: 'w4fa5o', kicker: 'Top pick', line: 'Feet away from a research submarine on a Caribbean reef.', mode: 1, aspect: 1.2, lon: 60 * D, lat: 50 * D },
 ]
+export const heroMedia = {
+  poster: (id: string) => `media/vr/${id}.jpg`,
+  video: (id: string) => `media/vr/${id}.mp4`,
+}
 
 export const continueWatching: { id: string; progress: number }[] = [
   { id: 'kp6s24', progress: 0.62 },

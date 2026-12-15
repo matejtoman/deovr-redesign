@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../lib/store'
-import { IconPhotos, IconChannels, IconExplore, IconHeadset, IconHome, IconLibrary, IconPremium, IconSearch, IconTrending, IconUpload, Wordmark } from './Icons'
+import { IconMoon, IconSun, IconPhotos, IconChannels, IconExplore, IconHeadset, IconHome, IconLibrary, IconPremium, IconSearch, IconTrending, IconUpload, Wordmark } from './Icons'
 
 const items = [
   { label: 'Home', icon: IconHome, href: '#top' },
@@ -12,32 +12,39 @@ const items = [
   { label: 'Library', icon: IconLibrary, href: '#library' },
 ]
 
+/* Navigation as a floating ornament, the way visionOS hangs a tab bar beside a window.
+   Icons only; the label slides out on hover or focus. */
 export function Rail() {
   return (
     <nav className="rail" aria-label="Main">
-      <a className="rail__mark" href="#top" aria-label="DeoVR home">
-        <img src="media/deovr-mark.png" alt="" width={26} height={34} />
-      </a>
       <ul>
         {items.map(({ label, icon: I, href }, i) => (
           <li key={label}>
-            <a className={`rail__item ${i === 0 ? 'is-on' : ''}`} href={href} aria-current={i === 0 ? 'page' : undefined} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+            <a
+              className={`rail__item ${i === 0 ? 'is-on' : ''}`}
+              href={href}
+              aria-current={i === 0 ? 'page' : undefined}
+              {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+            >
               <I size={22} />
-              <span>{label}</span>
+              <span className="rail__label">{label}</span>
             </a>
           </li>
         ))}
+        <li className="rail__sep" aria-hidden />
+        <li>
+          <a className="rail__item rail__app" href="https://deovr.com/app" target="_blank" rel="noreferrer">
+            <IconHeadset size={22} />
+            <span className="rail__label">Get the app</span>
+          </a>
+        </li>
       </ul>
-      <a className="rail__app" href="https://deovr.com/app" target="_blank" rel="noreferrer">
-        <IconHeadset size={22} />
-        <span>Get the app</span>
-      </a>
     </nav>
   )
 }
 
 export function TopBar() {
-  const { headset, setHeadset, setPalette } = useStore()
+  const { headset, setHeadset, setPalette, mode, setMode } = useStore()
   const [solid, setSolid] = useState(false)
   useEffect(() => {
     const on = () => setSolid(scrollY > innerHeight * 0.55)
@@ -47,8 +54,9 @@ export function TopBar() {
   }, [])
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   return (
-    <header className={`topbar ${solid ? 'is-solid' : ''}`}>
+    <header className={`topbar ${solid ? 'is-solid' : 'on-dark'}`}>
       <a className="topbar__logo" href="#top" aria-label="DeoVR home">
+        <img src="media/deovr-mark.png" alt="" width={20} height={26} />
         <Wordmark height={19} />
       </a>
       <button className="search" onClick={() => setPalette(true)} aria-label="Search VR videos" aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}>
@@ -63,6 +71,16 @@ export function TopBar() {
           <span className="hsw__track" aria-hidden>
             <span />
           </span>
+        </button>
+        <button
+          className="tbtn tbtn--icon"
+          role="switch"
+          aria-checked={mode === 'light'}
+          aria-label="Light mode"
+          title={mode === 'light' ? 'Switch to dark' : 'Switch to light'}
+          onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
+        >
+          {mode === 'light' ? <IconMoon size={19} /> : <IconSun size={19} />}
         </button>
         <a className="tbtn" href="https://creator.deovr.com/" target="_blank" rel="noreferrer">
           <IconUpload size={19} />

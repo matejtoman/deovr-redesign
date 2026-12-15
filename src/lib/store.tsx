@@ -17,6 +17,8 @@ type Store = {
   toast: Toast | null
   notify: (text: string) => void
   reducedMotion: boolean
+  mode: 'dark' | 'light'
+  setMode: (m: 'dark' | 'light') => void
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -52,6 +54,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [palette, setPalette] = useState(false)
   const [later, setLater] = useState<Set<string>>(() => new Set(readLS<string[]>('deo.later', [])))
   const [toast, setToast] = useState<Toast | null>(null)
+  const [mode, setModeState] = useState<'dark' | 'light'>(() => readLS('deo.mode', 'dark'))
   const [reducedMotion, setRM] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
@@ -64,6 +67,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.headset = headset ? 'on' : 'off'
   }, [headset])
+
+  useEffect(() => {
+    document.documentElement.dataset.mode = mode
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'light' ? '#f4f3f8' : '#0a0912')
+  }, [mode])
+  const setMode = useCallback((m: 'dark' | 'light') => {
+    setModeState(m)
+    writeLS('deo.mode', m)
+  }, [])
 
   // Vision Pro Safari reports a desktop user agent, so also ask WebXR whether an immersive headset is present
   useEffect(() => {
@@ -171,6 +183,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toast,
     notify,
     reducedMotion,
+    mode,
+    setMode,
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
