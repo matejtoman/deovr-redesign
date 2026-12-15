@@ -1,0 +1,182 @@
+import { flushSync } from 'react-dom'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+
+type Toast = { id: number; text: string }
+
+type Store = {
+  headset: boolean
+  headsetAuto: boolean
+  setHeadset: (on: boolean) => void
+  quickView: string | null
+  openQuickView: (id: string, origin?: HTMLElement | null) => void
+  closeQuickView: () => void
+  palette: boolean
+  setPalette: (on: boolean) => void
+  later: Set<string>
+  toggleLater: (id: string) => void
+  toast: Toast | null
+  notify: (text: string) => void
+  reducedMotion: boolean
+}
+
+const Ctx = createContext<Store | null>(null)
+
+const XR_UA = /OculusBrowser|Quest|Pico|PicoBrowser|Wolvic|VisionOS|XRBrowser/i
+
+function readLS<T>(k: string, d: T): T {
+  try {
+    const v = localStorage.getItem(k)
+    return v == null ? d : (JSON.parse(v) as T)
+  } catch {
+    return d
+  }
+}
+function writeLS(k: string, v: unknown) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v))
+  } catch {
+    /* storage can be unavailable in private modes */
+  }
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const detected = useMemo(() => {
+    const q = new URLSearchParams(location.search).get('headset')
+    if (q === '1') return true
+    if (q === '0') return false
+    return XR_UA.test(navigator.userAgent)
+  }, [])
+  const [headset, setHeadsetState] = useState<boolean>(() => readLS('deo.headset', detected))
+  const [quickView, setQuickView] = useState<string | null>(null)
+  const origin = useRef<HTMLElement | null>(null)
+  const [palette, setPalette] = useState(false)
+  const [later, setLater] = useState<Set<string>>(() => new Set(readLS<string[]>('deo.later', [])))
+  const [toast, setToast] = useState<Toast | null>(null)
+  const [reducedMotion, setRM] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+  useEffect(() => {
+    const m = matchMedia('(prefers-reduced-motion: reduce)')
+    const on = () => setRM(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.headset = headset ? 'on' : 'off'
+  }, [headset])
+
+  // Vision Pro Safari reports a desktop user agent, so also ask WebXR whether an immersive headset is present
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get('headset')
+    if (q !== null || readLS<boolean | null>('deo.headset', null) !== null) return
+    const xr = (navigator as Navigator & { xr?: { isSessionSupported: (m: string) => Promise<boolean> } }).xr
+    xr?.isSessionSupported('immersive-vr')
+      .then((ok) => ok && setHeadsetState(true))
+      .catch(() => {})
+  }, [])
+
+  const notify = useCallback((text: string) => {
+    const id = Date.now()
+    setToast({ id, text })
+    window.setTimeout(() => setToast((t) => (t?.id === id ? null : t)), 3200)
+  }, [])
+
+  const setHeadset = useCallback(
+    (on: boolean) => {
+      setHeadsetState(on)
+      writeLS('deo.headset', on)
+      notify(on ? 'Headset view on. Bigger targets, calmer motion.' : 'Headset view off.')
+    },
+    [notify],
+  )
+
+  const toggleLater = useCallback(
+    (id: string) => {
+      setLater((s) => {
+        const n = new Set(s)
+        if (n.has(id)) {
+          n.delete(id)
+          notify('Removed from Watch later')
+        } else {
+          n.add(id)
+          notify('Saved to Watch later. It syncs to DeoVR on your headset.')
+        }
+        writeLS('deo.later', [...n])
+        return n
+      })
+    },
+    [notify],
+  )
+
+  /* Shared-element transition: the card's media morphs into the quick view's media */
+  const morph = useCallback(
+    (el: HTMLElement | null, update: () => void) => {
+      const media = el?.closest('.card')?.querySelector<HTMLElement>('.card__media') ?? null
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+      if (!doc.startViewTransition || reducedMotion || !media) {
+        update()
+        return
+      }
+      media.style.viewTransitionName = 'qv-media'
+      const t = doc.startViewTransition(() => {
+        media.style.viewTransitionName = ''
+        flushSync(update)
+      })
+      t.finished.finally(() => (media.style.viewTransitionName = ''))
+    },
+    [reducedMotion],
+  )
+
+  const openQuickView = useCallback(
+    (id: string, el?: HTMLElement | null) => {
+      if (el === null) {
+        setQuickView(id) // switching inside the open quick view keeps the original origin
+        return
+      }
+      origin.current = el ?? (document.activeElement as HTMLElement)
+      morph(origin.current, () => setQuickView(id))
+    },
+    [morph],
+  )
+  const closeQuickView = useCallback(() => {
+    const el = origin.current
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+    const media = el?.closest('.card')?.querySelector<HTMLElement>('.card__media') ?? null
+    if (doc.startViewTransition && !reducedMotion && media) {
+      const t = doc.startViewTransition(() => {
+        flushSync(() => setQuickView(null))
+        media.style.viewTransitionName = 'qv-media'
+      })
+      t.finished.finally(() => {
+        media.style.viewTransitionName = ''
+        el?.focus({ preventScroll: true })
+      })
+    } else {
+      setQuickView(null)
+      if (el) requestAnimationFrame(() => el.focus({ preventScroll: true }))
+    }
+  }, [reducedMotion])
+
+  const value: Store = {
+    headset,
+    headsetAuto: detected,
+    setHeadset,
+    quickView,
+    openQuickView,
+    closeQuickView,
+    palette,
+    setPalette,
+    later,
+    toggleLater,
+    toast,
+    notify,
+    reducedMotion,
+  }
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+export function useStore() {
+  const s = useContext(Ctx)
+  if (!s) throw new Error('useStore outside provider')
+  return s
+}
