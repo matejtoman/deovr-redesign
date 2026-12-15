@@ -141,10 +141,11 @@ export default function Palette() {
             {!q && (
               <>
                 <p className="pal__label">Worlds</p>
-                <div className="pal__sugg">
+                <div className="pal__worlds">
                   {worlds.map((w) => (
-                    <button key={w.tag} className="chip" onClick={() => setQ(w.tag === 'film' ? 'film' : w.name.split(' ')[0])}>
-                      {w.name}
+                    <button key={w.tag} className="pal__world on-dark" onClick={() => setQ(w.tag === 'film' ? 'film' : w.name.split(' ')[0])}>
+                      <img src={`media/w/${w.tag}.jpg`} alt="" loading="lazy" />
+                      <span>{w.name}</span>
                     </button>
                   ))}
                 </div>

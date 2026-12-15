@@ -1,31 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { Route } from '../lib/route'
 import { useStore } from '../lib/store'
-import { IconMoon, IconSun, IconPhotos, IconChannels, IconExplore, IconHeadset, IconHome, IconLibrary, IconPremium, IconSearch, IconTrending, IconUpload, Wordmark } from './Icons'
+import { IconBookmark, IconMoon, IconSun, IconPhotos, IconChannels, IconExplore, IconHeadset, IconHome, IconLibrary, IconPremium, IconSearch, IconTrending, IconUpload, Wordmark } from './Icons'
 
-const items = [
-  { label: 'Home', icon: IconHome, href: '#top' },
-  { label: 'Explore', icon: IconExplore, href: '#worlds' },
-  { label: 'Trending', icon: IconTrending, href: '#trending' },
-  { label: 'Channels', icon: IconChannels, href: 'https://deovr.com/channel' },
-  { label: 'Photos', icon: IconPhotos, href: 'https://deovr.com/photos' },
-  { label: 'Premium', icon: IconPremium, href: 'https://deovr.com/videos/premium/trending?period=weekly' },
-  { label: 'Library', icon: IconLibrary, href: '#library' },
+const items: { label: string; icon: typeof IconHome; href: string; route: Route | null }[] = [
+  { label: 'Home', icon: IconHome, href: '#/', route: 'home' },
+  { label: 'Explore', icon: IconExplore, href: '#worlds', route: null },
+  { label: 'Trending', icon: IconTrending, href: '#trending', route: null },
+  { label: 'Channels', icon: IconChannels, href: '#/channels', route: 'channels' },
+  { label: 'Photos', icon: IconPhotos, href: '#/photos', route: 'photos' },
+  { label: 'Premium', icon: IconPremium, href: '#/premium', route: 'premium' },
+  { label: 'Library', icon: IconLibrary, href: '#library', route: null },
 ]
 
 /* Navigation as a floating ornament, the way visionOS hangs a tab bar beside a window.
    Icons only; the label slides out on hover or focus. */
-export function Rail() {
+export function Rail({ route }: { route: Route }) {
   return (
     <nav className="rail" aria-label="Main">
       <ul>
-        {items.map(({ label, icon: I, href }, i) => (
+        {items.map(({ label, icon: I, href, route: r }) => (
           <li key={label}>
-            <a
-              className={`rail__item ${i === 0 ? 'is-on' : ''}`}
-              href={href}
-              aria-current={i === 0 ? 'page' : undefined}
-              {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
-            >
+            <a className={`rail__item ${r === route ? 'is-on' : ''}`} href={href} aria-current={r === route ? 'page' : undefined}>
               <I size={22} />
               <span className="rail__label">{label}</span>
             </a>
@@ -43,9 +39,10 @@ export function Rail() {
   )
 }
 
-export function TopBar() {
+export function TopBar({ route }: { route: Route }) {
   const { headset, setHeadset, setPalette, mode, setMode } = useStore()
-  const [solid, setSolid] = useState(false)
+  const [scrolled, setSolid] = useState(false)
+  const solid = scrolled || route !== 'home'
   useEffect(() => {
     const on = () => setSolid(scrollY > innerHeight * 0.55)
     on()
@@ -55,7 +52,7 @@ export function TopBar() {
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   return (
     <header className={`topbar ${solid ? 'is-solid' : 'on-dark'}`}>
-      <a className="topbar__logo" href="#top" aria-label="DeoVR home">
+      <a className="topbar__logo" href="#/" aria-label="DeoVR home">
         <img src="media/deovr-mark.png" alt="" width={20} height={26} />
         <Wordmark height={19} />
       </a>
@@ -86,9 +83,7 @@ export function TopBar() {
         >
           {mode === 'light' ? <IconMoon size={19} /> : <IconSun size={19} />}
         </button>
-        <button className="avatar" aria-label="Your account">
-          M
-        </button>
+        <AccountMenu />
       </div>
     </header>
   )
@@ -98,7 +93,7 @@ export function MobileTabs() {
   const { setPalette } = useStore()
   return (
     <nav className="mtabs" aria-label="Main">
-      <a href="#top" className="is-on" aria-current="page">
+      <a href="#/" className="is-on" aria-current="page">
         <IconHome size={22} />
         Home
       </a>
@@ -129,6 +124,101 @@ export function Toast() {
       {toast && (
         <div className="toast" key={toast.id}>
           {toast.text}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* Account menu: a small popover from the avatar. The account itself is simulated. */
+function AccountMenu() {
+  const { later, notify } = useStore()
+  const [open, setOpen] = useState(false)
+  const wrap = useRef<HTMLDivElement>(null)
+  const btn = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const first = wrap.current?.querySelector<HTMLElement>('[role="menuitem"]')
+    first?.focus()
+    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        btn.current?.focus()
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const list = [...(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+        const i = list.indexOf(document.activeElement as HTMLElement)
+        list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus()
+      }
+    }
+    addEventListener('pointerdown', onDown)
+    addEventListener('keydown', onKey)
+    return () => {
+      removeEventListener('pointerdown', onDown)
+      removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  const close = () => setOpen(false)
+  return (
+    <div className="acct" ref={wrap}>
+      <button ref={btn} className="avatar" aria-label="Your account" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        M
+      </button>
+      {open && (
+        <div className="acct__menu" role="menu" aria-label="Account">
+          <div className="acct__who">
+            <span className="avatar avatar--sm" aria-hidden>
+              M
+            </span>
+            <div>
+              <b>Matej</b>
+              <span>Free plan</span>
+            </div>
+          </div>
+          <a role="menuitem" href="#library" onClick={close}>
+            <IconLibrary size={18} />
+            Library
+          </a>
+          <a role="menuitem" href="#library" onClick={close}>
+            <IconBookmark size={18} />
+            Watch later
+            <span className="acct__n mono">{later.size}</span>
+          </a>
+          <button
+            role="menuitem"
+            onClick={() => {
+              close()
+              notify('Prototype: headset pairing lives in Send to headset on any video.')
+            }}
+          >
+            <IconHeadset size={18} />
+            Paired headsets
+          </button>
+          <a role="menuitem" href="https://creator.deovr.com/" target="_blank" rel="noreferrer" onClick={close}>
+            <IconUpload size={18} />
+            Creator studio
+          </a>
+          <span className="acct__sep" aria-hidden />
+          <a role="menuitem" className="acct__premium" href="#/premium" onClick={close}>
+            <IconPremium size={18} />
+            Go Premium
+            <span className="acct__price mono">from $6.99/mo</span>
+          </a>
+          <span className="acct__sep" aria-hidden />
+          <a role="menuitem" href="https://deovr.zendesk.com/hc/en-us" target="_blank" rel="noreferrer" onClick={close}>
+            Help
+          </a>
+          <button
+            role="menuitem"
+            onClick={() => {
+              close()
+              notify('Prototype: there is no real account to sign out of.')
+            }}
+          >
+            Sign out
+          </button>
         </div>
       )}
     </div>

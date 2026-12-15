@@ -61,7 +61,7 @@ const D = Math.PI / 180
 export const heroPicks: HeroPick[] = [
   { id: 'd6njxk', kicker: 'Top pick', line: 'An FPV drone flight over a cascading waterfall and emerald valleys.', mode: 1, aspect: 1.2, lon: 60 * D, lat: 50 * D },
   { id: 's4997e', kicker: 'Most watched in Space', line: 'Stand on the lunar surface in 8K, 180° and 3D. Ten quiet minutes.', mode: 1, aspect: 1.2, lon: 60 * D, lat: 50 * D },
-  { id: '9a8g6b', kicker: 'OLED showcase', line: 'Sharks and jellyfish drifting in true black. Made to test what your headset can show.', mode: 0, aspect: 1920 / 824, lon: 1, lat: 1 },
+  { id: 'ds75yg', kicker: 'DeoVR Original', line: 'A giant tortoise grazing in the Galápagos highlands. Turn your head and the forest keeps going.', mode: 1, aspect: 1.2, lon: 60 * D, lat: 50 * D },
   { id: 'w4fa5o', kicker: 'Top pick', line: 'Feet away from a research submarine on a Caribbean reef.', mode: 1, aspect: 1.2, lon: 60 * D, lat: 50 * D },
 ]
 export const heroMedia = {

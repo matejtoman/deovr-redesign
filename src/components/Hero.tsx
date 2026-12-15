@@ -166,7 +166,7 @@ export default function Hero({ skipIntro, onPhase }: Props) {
       applyAmbient(imgs[0])
       measure()
       if (r.phase === 'intro' && !reducedMotion) {
-        r.introStart = performance.now() + 450 // let the boot loader fade first
+        r.introStart = performance.now() // the lenses open inside the boot rings
         Object.assign(r.s, { eyes: 1, lensR: 0, rim: 1, bright: 0, shade: 0, radius: 0, focus: 1, barrel: 0.5, zoom: 1.3 })
       } else {
         r.phase = 'live'
