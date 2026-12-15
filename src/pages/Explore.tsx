@@ -117,7 +117,7 @@ export default function Explore() {
                   </span>
                   <b>{f.title}</b>
                   <span className="fmt__line">{f.line}</span>
-                  <span className="fmt__n mono">{n} videos</span>
+                  <span className="fmt__n mono">{n} {n === 1 ? 'video' : 'videos'}</span>
                 </button>
               </li>
             )
@@ -132,7 +132,7 @@ export default function Explore() {
           <section className="pg__block" aria-labelledby="res-h">
             <div className="shelf__head">
               <h2 id="res-h">{title}</h2>
-              <p className="shelf__note">{list.length} videos</p>
+              <p className="shelf__note">{list.length} {list.length === 1 ? 'video' : 'videos'}</p>
               <button className="tlink shelf__act" onClick={() => setLens(null)}>
                 Clear
               </button>

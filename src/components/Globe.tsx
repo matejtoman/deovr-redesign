@@ -125,14 +125,14 @@ export function Globe({ places, selected, onSelect, reduced }: Props) {
       // land dots, brighter toward the viewer
       const l0 = -s.rot[0] * R, p0 = -s.rot[1] * R
       const cx = Math.cos(p0) * Math.cos(l0), cy = Math.cos(p0) * Math.sin(l0), cz = Math.sin(p0)
-      const ds = Math.max(1.1, r / 260)
+      const ds = Math.max(1.4, r / 200)
       for (let i = 0; i < dots.length; i += 3) {
         const f = dots[i] * cx + dots[i + 1] * cy + dots[i + 2] * cz
         if (f <= 0.02) continue
         const lat = Math.asin(dots[i + 2]) / R, lon = Math.atan2(dots[i + 1], dots[i]) / R
         const q = proj([lon, lat])
         if (!q) continue
-        ctx.fillStyle = `rgba(214,208,240,${(0.18 + f * 0.62).toFixed(3)})`
+        ctx.fillStyle = `rgba(220,214,246,${(0.25 + f * 0.75).toFixed(3)})`
         ctx.fillRect(q[0] - ds / 2, q[1] - ds / 2, ds, ds)
       }
 
