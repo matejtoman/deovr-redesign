@@ -72,11 +72,7 @@ export default function GetApp() {
           {[...headsets].sort((a, b) => (a === here ? -1 : b === here ? 1 : 0)).map((h) => (
             <li key={h.id} className={`head head--${h.id} ${h === here ? 'is-here' : ''}`}>
               <span className="head__pic" aria-hidden>
-                {h.id === 'axr' ? (
-                  <img className="head__mark" src="media/heads/axr-logo.svg" alt="" />
-                ) : (
-                  <img src={`media/heads/${h.id}.webp`} alt="" loading="lazy" />
-                )}
+                <img src={`media/heads/${h.id}.webp`} alt="" loading="lazy" />
               </span>
               <span className="head__name">{h.name}</span>
               <span className="head__dev">{h.devices}</span>
@@ -87,7 +83,7 @@ export default function GetApp() {
           ))}
           <li className="head head--soon">
             <span className="head__pic" aria-hidden>
-              <img className="head__mark" src="media/heads/pico-logo.svg" alt="" />
+              <img src="media/heads/spp.webp" alt="" loading="lazy" />
             </span>
             <span className="head__name">Pico Space Pro</span>
             <span className="head__dev">Coming soon</span>

@@ -4782,10 +4782,13 @@ ol {
 .head--soon::before {
   display: none;
 }
-.head--soon .head__pic .head__mark {
-  width: 45%;
-  filter: none;
-  opacity: 0.35;
+.head--soon .head__pic img {
+  width: 78%;
+  opacity: 0.55;
+  filter: grayscale(0.3) drop-shadow(0 22px 26px rgb(0 0 0 / 0.55));
+}
+.head--soon:hover .head__pic img {
+  opacity: 0.85;
 }
 .head--soon .head__name {
   color: var(--t2);
@@ -5570,7 +5573,4 @@ ol {
   .sendd__led {
     animation: none;
   }
-}
-:root[data-mode='light'] .head--soon .head__pic .head__mark {
-  filter: invert(1);
 }
