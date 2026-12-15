@@ -186,6 +186,7 @@ export default function Discovery() {
     { v: take(flats, (v) => v.screen === 'flat'), slot: 'screen-a' },
     { v: take(flats, (v) => v.screen === 'flat'), slot: 'screen-b' },
     { v: take(pool, is180), slot: 'tall-b' },
+    { v: take(pool, is180), slot: 'small' },
     { v: take(pool, is360), slot: 'strip' },
     { v: take(pool, is180), slot: 's1' },
     { v: take(pool, is360), slot: 's2' },

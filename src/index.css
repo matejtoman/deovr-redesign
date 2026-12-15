@@ -1437,7 +1437,8 @@ ol {
 .mosaic__slot[data-slot='screen-a'] { grid-area: 1 / 10 / 2 / 13; }
 .mosaic__slot[data-slot='screen-b'] { grid-area: 2 / 10 / 3 / 13; }
 .mosaic__slot[data-slot='tall-b'] { grid-area: 3 / 1 / 5 / 4; }
-.mosaic__slot[data-slot='strip'] { grid-area: 3 / 4 / 4 / 13; }
+.mosaic__slot[data-slot='small'] { grid-area: 3 / 4 / 4 / 7; }
+.mosaic__slot[data-slot='strip'] { grid-area: 3 / 7 / 4 / 13; }
 .mosaic__slot[data-slot='s1'] { grid-area: 4 / 4 / 5 / 7; }
 .mosaic__slot[data-slot='s2'] { grid-area: 4 / 7 / 5 / 10; }
 .mosaic__slot[data-slot='s3'] { grid-area: 4 / 10 / 5 / 13; }
