@@ -72,13 +72,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Headset view is for the browser inside a headset. A phone screen never gets it,
   // even if it was switched on earlier.
+  const [phone, setPhone] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 760px)').matches)
   useEffect(() => {
-    const phone = matchMedia('(max-width: 760px)')
-    const apply = () => (document.documentElement.dataset.headset = headset && !phone.matches ? 'on' : 'off')
-    apply()
-    phone.addEventListener('change', apply)
-    return () => phone.removeEventListener('change', apply)
-  }, [headset])
+    const m = matchMedia('(max-width: 760px)')
+    const on = () => setPhone(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  const headsetOn = headset && !phone
+  useEffect(() => {
+    document.documentElement.dataset.headset = headsetOn ? 'on' : 'off'
+  }, [headsetOn])
 
   useEffect(() => {
     document.documentElement.dataset.mode = mode
@@ -207,7 +211,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [reducedMotion])
 
   const value: Store = {
-    headset,
+    headset: headsetOn,
     headsetAuto: detected,
     following,
     toggleFollow,

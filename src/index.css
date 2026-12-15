@@ -5688,3 +5688,43 @@ ol {
     display: block;
   }
 }
+
+/* phones: tap opens the video, so the hover action stays out of the way */
+@media (hover: none) {
+  .card__quick {
+    display: none;
+  }
+}
+/* phones: a slimmer sticky filter bar so it does not eat a quarter of the screen */
+@media (max-width: 760px) {
+  .disc-bar,
+  .disc-bar.is-stuck {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    gap: 0.55rem;
+  }
+  .feeds {
+    gap: 1.25rem;
+  }
+  .feeds button,
+  .disc-bar.is-stuck .feeds button {
+    font-size: 1rem;
+    padding-bottom: 0.55rem;
+  }
+  .disc-bar .chip {
+    height: 2.125rem;
+    padding: 0 0.8rem;
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 760px) {
+  /* one ranked item per screen, the next one peeking in */
+  .top5__row {
+    gap: 1.5rem;
+  }
+  .top5__row li {
+    --w: calc(100vw - 4.5rem);
+    --inset: 5.25rem;
+    flex-basis: var(--w);
+  }
+}
