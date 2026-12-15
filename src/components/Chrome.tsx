@@ -16,7 +16,7 @@ export function Rail() {
   return (
     <nav className="rail" aria-label="Main">
       <a className="rail__mark" href="#top" aria-label="DeoVR home">
-        <img src="/media/deovr-mark.png" alt="" width={26} height={34} />
+        <img src="media/deovr-mark.png" alt="" width={26} height={34} />
       </a>
       <ul>
         {items.map(({ label, icon: I, href }, i) => (

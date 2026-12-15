@@ -9,7 +9,7 @@ import { useStore } from './lib/store'
 
 function seenIntro() {
   try {
-    if (new URLSearchParams(location.search).has('intro')) return false
+    if (new URLSearchParams(location.search).has('intro') || location.hash === '#intro') return false
     return sessionStorage.getItem('deo.intro') === '1'
   } catch {
     return false
@@ -82,7 +82,7 @@ export default function App() {
                 } catch {
                   /* ignore */
                 }
-                location.href = location.pathname + '?intro'
+                location.reload()
               }}
             >
               Replay intro

@@ -46,10 +46,10 @@ export const byId = new Map(videos.map((v) => [v.id, v]))
 export const get = (id: string) => byId.get(id)!
 
 export const media = {
-  thumb: (v: Video) => `/media/v/${v.id}.jpg`,
-  hd: (v: Video) => `/media/hd/${v.id}.jpg`,
-  preview: (v: Video) => `/media/pv/${v.id}.mp4`,
-  timeline: (v: Video) => `/media/tl/${v.id}.jpg`,
+  thumb: (v: Video) => `media/v/${v.id}.jpg`,
+  hd: (v: Video) => `media/hd/${v.id}.jpg`,
+  preview: (v: Video) => `media/pv/${v.id}.mp4`,
+  timeline: (v: Video) => `media/tl/${v.id}.jpg`,
 }
 
 export const TIMELINE_FRAMES = 20

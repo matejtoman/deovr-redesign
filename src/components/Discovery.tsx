@@ -71,7 +71,7 @@ function Worlds({ onPick }: { onPick: (tag: string) => void }) {
                 }}
                 onPointerLeave={(e) => e.currentTarget.querySelector('video')?.pause()}
               >
-                <img src={`/media/w/${w.tag}.jpg`} alt="" loading="lazy" />
+                <img src={`media/w/${w.tag}.jpg`} alt="" loading="lazy" />
                 <video muted loop playsInline preload="none" aria-hidden onPlaying={(e) => e.currentTarget.classList.add('is-on')} onPause={(e) => e.currentTarget.classList.remove('is-on')} />
                 <span className="world__shade" />
                 <span className="world__name">{w.name}</span>
@@ -279,7 +279,7 @@ export default function Discovery() {
             </div>
             <div className="next__row">
               <article className="next__card">
-                <img src="/media/w/music.jpg" alt="" loading="lazy" />
+                <img src="media/w/music.jpg" alt="" loading="lazy" />
                 <div>
                   <span className="next__tag">Concept</span>
                   <h3>Watch together</h3>
@@ -287,7 +287,7 @@ export default function Discovery() {
                 </div>
               </article>
               <article className="next__card">
-                <img src="/media/frames-splat.jpg" alt="" loading="lazy" />
+                <img src="media/frames-splat.jpg" alt="" loading="lazy" />
                 <div>
                   <span className="next__tag">Concept</span>
                   <h3>Step-in scenes</h3>
@@ -295,7 +295,7 @@ export default function Discovery() {
                 </div>
               </article>
               <article className="next__card">
-                <img src="/media/w/sports.jpg" alt="" loading="lazy" />
+                <img src="media/w/sports.jpg" alt="" loading="lazy" />
                 <div>
                   <span className="next__tag">Concept</span>
                   <h3>Live in 180°</h3>
