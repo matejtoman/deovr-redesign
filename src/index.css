@@ -5541,8 +5541,8 @@ ol {
   transform: translateY(-4px);
 }
 .awards li:hover .laurel {
-  color: #ffc2de;
-  filter: drop-shadow(0 0 14px rgb(255 94 170 / 0.6));
+  color: #ff5eaa;
+  filter: drop-shadow(0 0 16px rgb(255 94 170 / 0.55));
 }
 .awards__t {
   font-size: clamp(0.9rem, 1.2vw, 1.1rem);
