@@ -89,12 +89,12 @@ export function SkyFx({ reduced, onUfo }: { reduced: boolean; onUfo: () => void 
     }
     raf = requestAnimationFrame(frame)
 
-    // the rare visitor: first after ~25 s, then every 45 to 90 s
+    // the rare visitor: first after ~10 s, then every 30 to 60 s
     let uid = 0
     let t = window.setTimeout(function fly() {
       setUfo({ id: ++uid, top: 8 + Math.random() * 30, dir: Math.random() < 0.5 ? 1 : -1 })
-      t = window.setTimeout(fly, 45000 + Math.random() * 45000)
-    }, 25000)
+      t = window.setTimeout(fly, 30000 + Math.random() * 30000)
+    }, 10000)
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
