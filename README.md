@@ -4,9 +4,13 @@ A homepage and video discovery concept for [DeoVR](https://deovr.com), built for
 
 Built end to end with Claude Code. No Figma.
 
+Live: https://deovr-redesign-six.vercel.app
+
 ## What to try
 
-- **The intro.** Two stereo lenses merge and open into the hero. It plays once per session; add `?intro` to the URL to see it again, or use "Replay intro" in the footer. Any click or key skips it.
+- **Every page in the rail works:** Home, Explore (a draggable globe of where videos were filmed), Trending (a chart ranked by views per day), Channels, Photos (live 180° and 360° photo viewer), Premium (plans from deovr.com/join and an 8K comparison) and Library.
+
+- **The intro.** While the footage loads, two lens rings fill with real progress; then the stereo lenses open inside them, merge and settle into the hero. It plays on every load of the home page (`?nointro` skips it). Any click or key skips it.
 - **Drag the hero** to look around. It plays real VR180 footage from DeoVR (12 s loops cut from the 8K masters), rendered with a perspective camera, so dragging turns your head. Arrow keys work too.
 - **Hover a card.** It plays the real DeoVR preview clip and pans as if you turned your head. Move to the lower third of the thumbnail to scrub the timeline (free videos).
 - **Format filters.** 180°, 360°, 3D, 8K, Screen, Passthrough, Under 10 min, Comfortable.
