@@ -70,8 +70,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => m.removeEventListener('change', on)
   }, [])
 
+  // Headset view is for the browser inside a headset. A phone screen never gets it,
+  // even if it was switched on earlier.
   useEffect(() => {
-    document.documentElement.dataset.headset = headset ? 'on' : 'off'
+    const phone = matchMedia('(max-width: 760px)')
+    const apply = () => (document.documentElement.dataset.headset = headset && !phone.matches ? 'on' : 'off')
+    apply()
+    phone.addEventListener('change', apply)
+    return () => phone.removeEventListener('change', apply)
   }, [headset])
 
   useEffect(() => {

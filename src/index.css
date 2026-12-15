@@ -5647,3 +5647,8 @@ ol {
     font-size: 2.6rem;
   }
 }
+@media (max-width: 760px) {
+  .hsw {
+    display: none;
+  }
+}
