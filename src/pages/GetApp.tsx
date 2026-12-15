@@ -83,7 +83,7 @@ export default function GetApp() {
           ))}
           <li className="head head--soon">
             <span className="head__pic" aria-hidden>
-              <img src="media/heads/spp.webp" alt="" loading="lazy" />
+              <img src="media/heads/spp-front.webp" alt="" loading="lazy" />
             </span>
             <span className="head__name">Pico Space Pro</span>
             <span className="head__dev">Coming soon</span>
