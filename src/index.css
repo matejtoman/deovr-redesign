@@ -4548,7 +4548,10 @@ ol {
   font-weight: 680;
   font-stretch: 122%;
   letter-spacing: -0.05em;
-  line-height: 1;
+  line-height: 1.1;
+  /* background-clip: text cuts glyph overhang at the box edge; pad the box, then pull the spacing back */
+  padding: 0.06em 0.12em 0.06em 0.04em;
+  margin: -0.06em -0.12em -0.06em -0.04em;
   background: linear-gradient(100deg, var(--t1) 40%, #ff8fc4);
   -webkit-background-clip: text;
   background-clip: text;
