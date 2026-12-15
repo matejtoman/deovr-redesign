@@ -4784,7 +4784,7 @@ ol {
   border: 1px dashed var(--line-2);
 }
 .head--soon::before {
-  display: none;
+  --glow: rgb(150 160 220 / 0.22);
 }
 .head--soon .head__pic img {
   width: 78%;
@@ -5611,7 +5611,9 @@ ol {
   max-height: 100%;
 }
 .head--soon .head__pic img {
-  max-width: 78%;
+  max-width: 100%;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 22px rgb(170 180 255 / 0.18)) drop-shadow(0 22px 26px rgb(0 0 0 / 0.55));
 }
 @media (max-width: 760px) {
   .head__pic {
