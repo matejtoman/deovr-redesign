@@ -10,6 +10,9 @@ import { readRoute, useRoute } from './lib/route'
 import Channels from './pages/Channels'
 import Photos from './pages/Photos'
 import Premium from './pages/Premium'
+import Explore from './pages/Explore'
+import Trending from './pages/Trending'
+import Library from './pages/Library'
 
 function seenIntro() {
   try {
@@ -48,6 +51,9 @@ export default function App() {
         </main>
       ) : (
         <main id="top" className="page" key={route}>
+          {route === 'explore' && <Explore />}
+          {route === 'trending' && <Trending />}
+          {route === 'library' && <Library />}
           {route === 'channels' && <Channels />}
           {route === 'photos' && <Photos />}
           {route === 'premium' && <Premium />}

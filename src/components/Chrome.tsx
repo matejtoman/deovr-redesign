@@ -5,12 +5,12 @@ import { IconBookmark, IconMoon, IconSun, IconPhotos, IconChannels, IconExplore,
 
 const items: { label: string; icon: typeof IconHome; href: string; route: Route | null }[] = [
   { label: 'Home', icon: IconHome, href: '#/', route: 'home' },
-  { label: 'Explore', icon: IconExplore, href: '#worlds', route: null },
-  { label: 'Trending', icon: IconTrending, href: '#trending', route: null },
+  { label: 'Explore', icon: IconExplore, href: '#/explore', route: 'explore' },
+  { label: 'Trending', icon: IconTrending, href: '#/trending', route: 'trending' },
   { label: 'Channels', icon: IconChannels, href: '#/channels', route: 'channels' },
   { label: 'Photos', icon: IconPhotos, href: '#/photos', route: 'photos' },
   { label: 'Premium', icon: IconPremium, href: '#/premium', route: 'premium' },
-  { label: 'Library', icon: IconLibrary, href: '#library', route: null },
+  { label: 'Library', icon: IconLibrary, href: '#/library', route: 'library' },
 ]
 
 /* Navigation as a floating ornament, the way visionOS hangs a tab bar beside a window.
@@ -97,7 +97,7 @@ export function MobileTabs() {
         <IconHome size={22} />
         Home
       </a>
-      <a href="#worlds">
+      <a href="#/explore">
         <IconExplore size={22} />
         Explore
       </a>
@@ -105,11 +105,11 @@ export function MobileTabs() {
         <IconSearch size={22} />
         Search
       </button>
-      <a href="#trending">
+      <a href="#/trending">
         <IconTrending size={22} />
         Trending
       </a>
-      <a href="#library">
+      <a href="#/library">
         <IconLibrary size={22} />
         Library
       </a>
@@ -177,11 +177,11 @@ function AccountMenu() {
               <span>Free plan</span>
             </div>
           </div>
-          <a role="menuitem" href="#library" onClick={close}>
+          <a role="menuitem" href="#/library" onClick={close}>
             <IconLibrary size={18} />
             Library
           </a>
-          <a role="menuitem" href="#library" onClick={close}>
+          <a role="menuitem" href="#/library" onClick={close}>
             <IconBookmark size={18} />
             Watch later
             <span className="acct__n mono">{later.size}</span>

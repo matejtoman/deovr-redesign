@@ -3,7 +3,7 @@ import { fmtNum, media, videos, type Video } from '../data/catalog'
 import { FovGlyph, StereoGlyph } from '../components/Icons'
 import { useStore } from '../lib/store'
 
-type Channel = { slug: string; name: string; logo: string | null; color: string | null; subs: number; videos: Video[]; tags: string[] }
+export type Channel = { slug: string; name: string; logo: string | null; color: string | null; subs: number; videos: Video[]; tags: string[] }
 
 const TAGS: { key: string; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -16,7 +16,7 @@ const TAGS: { key: string; label: string }[] = [
   { key: 'sports', label: 'Sports' },
 ]
 
-function channels(): Channel[] {
+export function channels(): Channel[] {
   const m = new Map<string, Channel>()
   for (const v of videos) {
     const c: Channel = m.get(v.channel.slug) ?? { slug: v.channel.slug, name: v.channel.name, logo: v.channel.logo, color: v.channel.color, subs: v.channel.subs ?? 0, videos: [], tags: [] }
@@ -54,7 +54,7 @@ function FormatMix({ c }: { c: Channel }) {
   )
 }
 
-function Avatar({ c, size = 'md' }: { c: Channel; size?: 'md' | 'lg' }) {
+export function Avatar({ c, size = 'md' }: { c: Channel; size?: 'md' | 'lg' }) {
   return (
     <span className={`chav chav--${size}`} style={{ background: c.color ?? undefined }}>
       {c.logo ? <img src={c.logo} alt="" loading="lazy" /> : c.name.slice(0, 2)}
@@ -63,24 +63,12 @@ function Avatar({ c, size = 'md' }: { c: Channel; size?: 'md' | 'lg' }) {
 }
 
 export default function Channels() {
-  const { notify, openQuickView } = useStore()
+  const { openQuickView, following, toggleFollow } = useStore()
   const all = useMemo(channels, [])
   const [tag, setTag] = useState('all')
-  const [following, setFollowing] = useState<Set<string>>(() => new Set())
   const spot = all.find((c) => c.slug === 'deovr-originals')!
   const list = all.filter((c) => c.slug !== spot.slug && (tag === 'all' || c.tags.includes(tag)))
-  const follow = (c: Channel) =>
-    setFollowing((s) => {
-      const n = new Set(s)
-      if (n.has(c.slug)) {
-        n.delete(c.slug)
-        notify(`Unfollowed ${c.name}`)
-      } else {
-        n.add(c.slug)
-        notify(`Following ${c.name}. New videos show up in For you.`)
-      }
-      return n
-    })
+  const follow = (c: Channel) => toggleFollow(c.slug, c.name)
   const FollowBtn = ({ c, big }: { c: Channel; big?: boolean }) => (
     <button className={`btn ${following.has(c.slug) ? 'btn--glass' : 'btn--primary'} ${big ? '' : 'btn--sm'}`} aria-pressed={following.has(c.slug)} onClick={() => follow(c)}>
       {following.has(c.slug) ? 'Following' : 'Follow'}

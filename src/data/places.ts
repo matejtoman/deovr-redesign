@@ -1,0 +1,38 @@
+/* Where the videos in this catalog were filmed, taken from their titles and descriptions.
+   Videos without a clear place (films, games, studio shoots) are left off the map. */
+export type Place = { name: string; country: string; lat: number; lon: number; ids: string[] }
+
+export const places: Place[] = [
+  { name: 'Athens', country: 'Greece', lat: 37.97, lon: 23.73, ids: ['143mrf', 'jd1usv', 'd0p0ah'] },
+  { name: 'Santorini', country: 'Greece', lat: 36.46, lon: 25.38, ids: ['kp6s24'] },
+  { name: 'Venice', country: 'Italy', lat: 45.44, lon: 12.33, ids: ['agor3k', 'ga7fl8'] },
+  { name: 'Positano', country: 'Italy', lat: 40.63, lon: 14.48, ids: ['1fles9'] },
+  { name: 'Paris', country: 'France', lat: 48.86, lon: 2.35, ids: ['fszdbj'] },
+  { name: 'Berlin', country: 'Germany', lat: 52.52, lon: 13.4, ids: ['79qu73'] },
+  { name: 'Iceland', country: 'Iceland', lat: 64.96, lon: -19.02, ids: ['wgp2ar'] },
+  { name: 'Giza', country: 'Egypt', lat: 29.98, lon: 31.13, ids: ['7bj8rr', 'zkpnqe'] },
+  { name: 'Srinagar', country: 'India', lat: 34.08, lon: 74.8, ids: ['v721y3'] },
+  { name: 'Bangkok', country: 'Thailand', lat: 13.75, lon: 100.5, ids: ['vg14y5'] },
+  { name: 'Bali', country: 'Indonesia', lat: -8.4, lon: 115.2, ids: ['bf7a53'] },
+  { name: 'Hong Kong', country: 'China', lat: 22.3, lon: 114.17, ids: ['531g32', '1xbtbe'] },
+  { name: 'Chongqing', country: 'China', lat: 29.56, lon: 106.55, ids: ['jcsfvm', 'pp593y'] },
+  { name: 'Yangshuo', country: 'China', lat: 24.78, lon: 110.49, ids: ['zltjpo'] },
+  { name: 'Great Wall', country: 'China', lat: 40.43, lon: 116.57, ids: ['yq345s'] },
+  { name: 'Seoul', country: 'South Korea', lat: 37.57, lon: 126.98, ids: ['e3rgbq', '2rxled'] },
+  { name: 'Andong', country: 'South Korea', lat: 36.57, lon: 128.73, ids: ['poxkeu'] },
+  { name: 'Tokyo and Fuji', country: 'Japan', lat: 35.68, lon: 139.76, ids: ['85exco'] },
+  { name: 'Nagoya', country: 'Japan', lat: 35.18, lon: 136.9, ids: ['jmuxso'] },
+  { name: 'Nara', country: 'Japan', lat: 34.68, lon: 135.8, ids: ['0mpjdi'] },
+  { name: 'Kumamoto', country: 'Japan', lat: 32.8, lon: 130.7, ids: ['kyrjsi'] },
+  { name: 'Kagoshima', country: 'Japan', lat: 31.6, lon: 130.56, ids: ['pd5nnn'] },
+  { name: 'Okinawa', country: 'Japan', lat: 26.23, lon: 127.3, ids: ['yi9znb'] },
+  { name: 'New South Wales', country: 'Australia', lat: -33.15, lon: 151.5, ids: ['pmhm4p'] },
+  { name: 'Galápagos', country: 'Ecuador', lat: -0.95, lon: -90.97, ids: ['ds75yg', 'n7kski'] },
+  { name: 'Machu Picchu', country: 'Peru', lat: -13.16, lon: -72.55, ids: ['aqsxnw'] },
+  { name: 'Curaçao', country: 'Caribbean', lat: 12.17, lon: -68.99, ids: ['w4fa5o'] },
+  { name: 'Jupiter, Florida', country: 'United States', lat: 26.93, lon: -80.09, ids: ['2zur14'] },
+  { name: 'Myrtle Beach', country: 'United States', lat: 33.69, lon: -78.89, ids: ['6pd41t'] },
+  { name: 'New York', country: 'United States', lat: 40.76, lon: -73.98, ids: ['n0xwws', 'bz26au'] },
+  { name: 'San Francisco', country: 'United States', lat: 37.8, lon: -122.42, ids: ['ijl6if'] },
+  { name: 'Los Angeles', country: 'United States', lat: 34.05, lon: -118.24, ids: ['2sew05'] },
+]

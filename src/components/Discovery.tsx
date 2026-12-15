@@ -46,7 +46,7 @@ export function Shelf({ title, note, children, id, action }: { title: string; no
   )
 }
 
-function Worlds({ onPick }: { onPick: (tag: string) => void }) {
+export function Worlds({ onPick }: { onPick: (tag: string) => void }) {
   const { headset } = useStore()
   return (
     <section className="worlds" id="worlds" aria-labelledby="worlds-h">

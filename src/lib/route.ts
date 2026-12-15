@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-/* Hash routes: #/channels, #/photos, #/premium are pages; any other hash is an anchor on the home page. */
-export type Route = 'home' | 'channels' | 'photos' | 'premium'
-const PAGES: Route[] = ['channels', 'photos', 'premium']
+/* Hash routes: #/explore, #/trending, #/channels, #/photos, #/premium, #/library are pages; any other hash is an anchor on the home page. */
+export type Route = 'home' | 'explore' | 'trending' | 'channels' | 'photos' | 'premium' | 'library'
+const PAGES: Route[] = ['explore', 'trending', 'channels', 'photos', 'premium', 'library']
 
 export function readRoute(): Route {
   const m = location.hash.match(/^#\/(\w+)/)

@@ -17,8 +17,8 @@ export function Footer() {
     <nav className="foot__cols" aria-label="Footer">
       <div>
         <h3>Watch</h3>
-        <a href="https://deovr.com/videos/trending?period=weekly">Trending</a>
-        <a href="https://deovr.com/categories">Categories</a>
+        <a href="#/trending">Trending</a>
+        <a href="#/explore">Explore</a>
         <a href="#/channels">Channels</a>
           <a href="#/photos">Photos</a>
         <a href="#/premium">Premium</a>

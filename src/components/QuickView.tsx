@@ -10,19 +10,23 @@ function code() {
   return `${s.slice(0, 3)} ${s.slice(3)}`
 }
 
-function Pairing({ title, onDone }: { title: string; onDone: () => void }) {
+function Pairing({ title, onDone, onSent }: { title: string; onDone: () => void; onSent: () => void }) {
   const [c] = useState(code)
   const [state, setState] = useState<'wait' | 'found' | 'sent'>('wait')
   const [left, setLeft] = useState(300)
   useEffect(() => {
     const t1 = window.setTimeout(() => setState('found'), 3600)
-    const t2 = window.setTimeout(() => setState('sent'), 5200)
+    const t2 = window.setTimeout(() => {
+      setState('sent')
+      onSent()
+    }, 5200)
     const iv = window.setInterval(() => setLeft((l) => Math.max(0, l - 1)), 1000)
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
       clearInterval(iv)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
     <div className="pair" role="group" aria-label="Send to headset">
@@ -63,7 +67,7 @@ function Pairing({ title, onDone }: { title: string; onDone: () => void }) {
 }
 
 export default function QuickView() {
-  const { quickView, closeQuickView, openQuickView, later, toggleLater } = useStore()
+  const { quickView, closeQuickView, openQuickView, later, toggleLater, markSent } = useStore()
   const panel = useRef<HTMLDivElement>(null)
   const pairRef = useRef<HTMLDivElement>(null)
   const [sending, setSending] = useState(false)
@@ -195,7 +199,7 @@ export default function QuickView() {
             </div>
             {sending && (
               <div ref={pairRef}>
-                <Pairing title={v.title} onDone={() => setSending(false)} />
+                <Pairing title={v.title} onDone={() => setSending(false)} onSent={() => markSent(v.id)} />
               </div>
             )}
             {v.desc && (

@@ -14,6 +14,10 @@ type Store = {
   setPalette: (on: boolean) => void
   later: Set<string>
   toggleLater: (id: string) => void
+  following: Set<string>
+  toggleFollow: (slug: string, name: string) => void
+  sent: { id: string; at: number }[]
+  markSent: (id: string) => void
   toast: Toast | null
   notify: (text: string) => void
   reducedMotion: boolean
@@ -53,6 +57,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const origin = useRef<HTMLElement | null>(null)
   const [palette, setPalette] = useState(false)
   const [later, setLater] = useState<Set<string>>(() => new Set(readLS<string[]>('deo.later', [])))
+  const [following, setFollowing] = useState<Set<string>>(() => new Set(readLS<string[]>('deo.follow', [])))
+  const [sent, setSent] = useState<{ id: string; at: number }[]>(() => readLS('deo.sent', []))
   const [toast, setToast] = useState<Toast | null>(null)
   const [mode, setModeState] = useState<'dark' | 'light'>(() => readLS('deo.mode', 'dark'))
   const [reducedMotion, setRM] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -120,6 +126,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [notify],
   )
 
+  const toggleFollow = useCallback(
+    (slug: string, name: string) => {
+      setFollowing((s) => {
+        const n = new Set(s)
+        if (n.has(slug)) {
+          n.delete(slug)
+          notify(`Unfollowed ${name}`)
+        } else {
+          n.add(slug)
+          notify(`Following ${name}. New videos show up in your Library.`)
+        }
+        writeLS('deo.follow', [...n])
+        return n
+      })
+    },
+    [notify],
+  )
+  const markSent = useCallback((id: string) => {
+    setSent((s) => {
+      const n = [{ id, at: Date.now() }, ...s.filter((x) => x.id !== id)].slice(0, 12)
+      writeLS('deo.sent', n)
+      return n
+    })
+  }, [])
+
   /* Shared-element transition: the card's media morphs into the quick view's media */
   const morph = useCallback(
     (el: HTMLElement | null, update: () => void) => {
@@ -172,6 +203,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value: Store = {
     headset,
     headsetAuto: detected,
+    following,
+    toggleFollow,
+    sent,
+    markSent,
     setHeadset,
     quickView,
     openQuickView,
