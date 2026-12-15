@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { PutOn } from '../components/PutOn'
+import { Laurel, PlayerBento } from '../components/PlayerBento'
 import { media, videos } from '../data/catalog'
-import { FovGlyph, IconCheck, IconHeadset, IconSend, StereoGlyph, Wordmark } from '../components/Icons'
+import { IconCheck, IconHeadset, IconSend, Wordmark } from '../components/Icons'
 import { useStore } from '../lib/store'
 
 /* Store links and devices as listed on deovr.com/app, December 2026. */
@@ -12,19 +13,13 @@ const headsets = [
   { id: 'axr', name: 'Android XR', devices: 'Galaxy XR, XREAL Aura', href: 'https://play.google.com/store/apps/details?id=com.DeoVR.Hyper', store: 'Google Play', ua: /Android.*XR|Galaxy XR/i },
 ]
 
-const player = [
-  { t: 'Every format', d: '180°, 360°, fisheye and flat screen, in 2D or 3D. The player reads the format for you.', glyph: 'fmt' },
-  { t: 'Up to 8K at 120 fps', d: 'Streamed at the quality it was shot in, on the headsets that can show it.', glyph: '8k' },
-  { t: 'Passthrough', d: 'Supported videos sit in your own room instead of a black void.', glyph: 'pt' },
-  { t: 'Send from the web', d: 'Find a video on your laptop, send it, and it is waiting when you put the headset on.', glyph: 'send' },
-]
 
 const studio = ['Track views and subscribers', 'Play immersive videos instantly', 'Capture your best moments', 'Upload from glasses or phone']
 const awards = [
-  'Best Virtual Reality Short, World Film Festival in Cannes',
-  'Short Film award, VR Film Festival',
-  'Official selection, VR category, Japan World Film Festival',
-  'Official selection, VR Fest MX',
+  { t: 'Best Virtual Reality Short', f: 'World Film Festival, Cannes' },
+  { t: 'Short Film Award', f: 'VR Film Festival' },
+  { t: 'Official Selection', f: 'VR category, Japan World Film Festival' },
+  { t: 'Official Selection', f: 'VR Fest MX' },
 ]
 
 function Marquee({ items, reverse }: { items: typeof videos; reverse?: boolean }) {
@@ -109,26 +104,7 @@ export default function GetApp() {
         <div className="shelf__head">
           <h2 id="pl-h">A player made for VR</h2>
         </div>
-        <ul>
-          {player.map((f) => (
-            <li key={f.t}>
-              <span className="app__glyph" aria-hidden>
-                {f.glyph === 'fmt' && (
-                  <>
-                    <FovGlyph v={{ fov: 180, screen: 'immersive', passthrough: false }} size={26} />
-                    <FovGlyph v={{ fov: 360, screen: 'immersive', passthrough: false }} size={26} />
-                    <StereoGlyph size={26} />
-                  </>
-                )}
-                {f.glyph === '8k' && <b className="mono">8K 120</b>}
-                {f.glyph === 'pt' && <FovGlyph v={{ fov: 180, screen: 'immersive', passthrough: true }} size={26} />}
-                {f.glyph === 'send' && <IconSend size={26} />}
-              </span>
-              <b>{f.t}</b>
-              <span>{f.d}</span>
-            </li>
-          ))}
-        </ul>
+        <PlayerBento />
       </section>
 
       <section className="pg__block studio on-dark" aria-labelledby="st-h">
@@ -160,18 +136,22 @@ export default function GetApp() {
         </div>
       </section>
 
-      <section className="pg__block awards" aria-labelledby="aw-h">
-        <div className="shelf__head">
+      <section className="pg__block awards on-dark" aria-labelledby="aw-h">
+        <div className="awards__head">
           <h2 id="aw-h">Creators on DeoVR win festivals</h2>
+          <a className="btn btn--glass btn--sm" href="https://creator.deovr.com/" target="_blank" rel="noreferrer">
+            Become a creator
+          </a>
         </div>
         <ul>
           {awards.map((a) => (
-            <li key={a}>{a}</li>
+            <li key={a.f}>
+              <Laurel />
+              <span className="awards__t">{a.t}</span>
+              <span className="awards__f">{a.f}</span>
+            </li>
           ))}
         </ul>
-        <a className="btn btn--ghost pg__more" href="https://creator.deovr.com/" target="_blank" rel="noreferrer">
-          Become a creator
-        </a>
       </section>
     </div>
   )
