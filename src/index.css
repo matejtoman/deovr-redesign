@@ -1668,13 +1668,22 @@ ol {
 ::view-transition-new(root) {
   animation-duration: 0.35s;
 }
+/* quick view morph: no page crossfade, the scrim and panel fade on their own */
+:root.vt-qv::view-transition-old(root),
+:root.vt-qv::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.vt-qv::view-transition-old(root) {
+  display: none;
+}
 .qv {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
   place-items: center;
-  padding: 2.5rem 1rem;
+  padding: 1.5rem;
 }
 .qv__scrim {
   position: absolute;
@@ -1691,14 +1700,17 @@ ol {
 }
 .qv__panel {
   position: relative;
-  width: min(68rem, 100%);
+  width: min(105rem, 100%);
+  height: 100%;
   max-height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
   border-radius: 1.5rem;
   background: var(--s1);
   box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.9), inset 0 0 0 1px var(--line);
-  animation: rise 0.45s var(--ease);
+  /* opacity only: a moving panel makes the morphing image land off target, and swapping
+     animations when the transition ends restarts it, which read as a flicker */
+  animation: fade 0.3s var(--ease);
 }
 @keyframes rise {
   from {
@@ -1724,8 +1736,10 @@ ol {
 .qv__media {
   position: relative;
   aspect-ratio: 2.35 / 1;
+  max-height: 56svh;
+  width: 100%;
   overflow: hidden;
-  background: #000;
+  background: #000 center / cover no-repeat;
 }
 .qv__media img {
   animation: kenburns 14s var(--ease-io) infinite alternate;
@@ -1770,8 +1784,8 @@ ol {
 .qv__body {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 1fr);
-  gap: 2.5rem;
-  padding: 0 2.25rem 1.5rem;
+  gap: 3rem;
+  padding: 0 3rem 1.5rem;
   margin-top: -2.5rem;
   position: relative;
   z-index: 2;
@@ -1883,7 +1897,7 @@ ol {
   color: var(--warn);
 }
 .qv__rel {
-  padding: 1rem 2.25rem 2.25rem;
+  padding: 1rem 3rem 3rem;
 }
 .qv__rel h3 {
   font-size: 1.0625rem;
@@ -1892,8 +1906,16 @@ ol {
 }
 .qv__rel ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1rem;
+}
+@media (max-width: 1280px) {
+  .qv__rel ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .qv__rel li:nth-child(n + 5) {
+    display: none;
+  }
 }
 .rel {
   text-align: left;
@@ -2489,6 +2511,7 @@ ol {
   }
   .qv__panel {
     border-radius: 1.25rem 1.25rem 0 0;
+    height: auto;
     max-height: 94svh;
   }
   .qv__body {

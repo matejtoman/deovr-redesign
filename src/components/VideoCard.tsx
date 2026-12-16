@@ -111,6 +111,7 @@ function VideoCardBase({ v, variant = 'grid', progress, rank, eager }: Props) {
   return (
     <article
       className={`card card--${variant} ${playing ? 'is-playing' : ''} ${scrub !== null ? 'is-scrubbing' : ''}`}
+      data-hd={media.hd(v)}
       onPointerEnter={begin}
       onPointerLeave={stop}
       onFocus={begin}

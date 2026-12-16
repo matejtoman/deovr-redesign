@@ -170,12 +170,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         update()
         return
       }
-      media.style.viewTransitionName = 'qv-media'
-      const t = doc.startViewTransition(() => {
-        media.style.viewTransitionName = ''
-        flushSync(update)
-      })
-      t.finished.finally(() => (media.style.viewTransitionName = ''))
+      const root = document.documentElement
+      const run = () => {
+        media.style.viewTransitionName = 'qv-media'
+        root.classList.add('vt-qv')
+        const t = doc.startViewTransition!(() => {
+          media.style.viewTransitionName = ''
+          flushSync(update)
+        })
+        t.finished.finally(() => {
+          media.style.viewTransitionName = ''
+          root.classList.remove('vt-qv')
+        })
+      }
+      // decode the large image first, so the morph never lands on an empty frame (capped at 250 ms)
+      const src = el?.closest('.card')?.getAttribute('data-hd')
+      if (!src) return run()
+      const img = new Image()
+      img.src = src
+      Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 250))]).then(run)
     },
     [reducedMotion],
   )
@@ -196,11 +209,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
     const media = el?.closest('.card')?.querySelector<HTMLElement>('.card__media') ?? null
     if (doc.startViewTransition && !reducedMotion && media) {
+      document.documentElement.classList.add('vt-qv')
       const t = doc.startViewTransition(() => {
         flushSync(() => setQuickView(null))
         media.style.viewTransitionName = 'qv-media'
       })
       t.finished.finally(() => {
+        document.documentElement.classList.remove('vt-qv')
         media.style.viewTransitionName = ''
         el?.focus({ preventScroll: true })
       })

@@ -113,7 +113,7 @@ export default function QuickView() {
   }, [quickView, closeQuickView])
 
   if (!v) return null
-  const rel = related(v, 4)
+  const rel = related(v, 6)
   const saved = later.has(v.id)
 
   const rows: [string, React.ReactNode][] = [
@@ -161,7 +161,7 @@ export default function QuickView() {
         <button className="qv__close" onClick={closeQuickView} aria-label="Close" data-autofocus>
           <IconClose size={20} />
         </button>
-        <div className="qv__media" style={{ viewTransitionName: 'qv-media' }}>
+        <div className="qv__media" style={{ viewTransitionName: 'qv-media', backgroundImage: `url(${media.thumb(v)})` }}>
           <img src={media.hd(v)} alt="" />
 
         </div>
