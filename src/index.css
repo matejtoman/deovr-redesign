@@ -1660,23 +1660,6 @@ ol {
 /* ==========================================================================
    Quick view
    ========================================================================== */
-::view-transition-group(qv-media) {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.2, 0.75, 0.1, 1);
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.35s;
-}
-/* quick view morph: no page crossfade, the scrim and panel fade on their own */
-:root.vt-qv::view-transition-old(root),
-:root.vt-qv::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-:root.vt-qv::view-transition-old(root) {
-  display: none;
-}
 .qv {
   position: fixed;
   inset: 0;
@@ -1691,7 +1674,25 @@ ol {
   background: rgb(5 4 10 / 0.62);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
   backdrop-filter: blur(16px) saturate(1.2);
-  animation: fade 0.35s var(--ease);
+  /* animate the blur itself, not opacity: opacity over a backdrop-filter flickers in Safari */
+  animation: scrim-in 0.3s var(--ease) both;
+}
+@keyframes scrim-in {
+  from {
+    background: rgb(5 4 10 / 0);
+    -webkit-backdrop-filter: blur(0) saturate(1);
+    backdrop-filter: blur(0) saturate(1);
+  }
+}
+.qv.is-closing .qv__scrim {
+  animation: scrim-out 0.2s var(--ease) both;
+}
+@keyframes scrim-out {
+  to {
+    background: rgb(5 4 10 / 0);
+    -webkit-backdrop-filter: blur(0) saturate(1);
+    backdrop-filter: blur(0) saturate(1);
+  }
 }
 @keyframes fade {
   from {
@@ -1708,9 +1709,23 @@ ol {
   border-radius: 1.5rem;
   background: var(--s1);
   box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.9), inset 0 0 0 1px var(--line);
-  /* opacity only: a moving panel makes the morphing image land off target, and swapping
-     animations when the transition ends restarts it, which read as a flicker */
-  animation: fade 0.3s var(--ease);
+  animation: qv-in 0.32s var(--ease) both;
+  will-change: opacity, transform;
+}
+@keyframes qv-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+.qv.is-closing .qv__panel {
+  animation: qv-out 0.2s var(--ease) both;
+}
+@keyframes qv-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
 }
 @keyframes rise {
   from {

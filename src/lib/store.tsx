@@ -1,4 +1,3 @@
-import { flushSync } from 'react-dom'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 type Toast = { id: number; text: string }
@@ -8,6 +7,7 @@ type Store = {
   headsetAuto: boolean
   setHeadset: (on: boolean) => void
   quickView: string | null
+  qvClosing: boolean
   openQuickView: (id: string, origin?: HTMLElement | null) => void
   closeQuickView: () => void
   palette: boolean
@@ -161,68 +161,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  /* Shared-element transition: the card's media morphs into the quick view's media */
-  const morph = useCallback(
-    (el: HTMLElement | null, update: () => void) => {
-      const media = el?.closest('.card')?.querySelector<HTMLElement>('.card__media') ?? null
-      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
-      if (!doc.startViewTransition || reducedMotion || !media) {
-        update()
-        return
-      }
-      const root = document.documentElement
-      const run = () => {
-        media.style.viewTransitionName = 'qv-media'
-        root.classList.add('vt-qv')
-        const t = doc.startViewTransition!(() => {
-          media.style.viewTransitionName = ''
-          flushSync(update)
-        })
-        t.finished.finally(() => {
-          media.style.viewTransitionName = ''
-          root.classList.remove('vt-qv')
-        })
-      }
-      // decode the large image first, so the morph never lands on an empty frame (capped at 250 ms)
-      const src = el?.closest('.card')?.getAttribute('data-hd')
-      if (!src) return run()
-      const img = new Image()
-      img.src = src
-      Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 250))]).then(run)
-    },
-    [reducedMotion],
-  )
-
-  const openQuickView = useCallback(
-    (id: string, el?: HTMLElement | null) => {
-      if (el === null) {
-        setQuickView(id) // switching inside the open quick view keeps the original origin
-        return
-      }
-      origin.current = el ?? (document.activeElement as HTMLElement)
-      morph(origin.current, () => setQuickView(id))
-    },
-    [morph],
-  )
+  /* Quick view opens and closes with a plain fade. A View Transition snapshot of the whole page
+     flickered in Safari and some Chrome builds, so it is not used here. */
+  const [qvClosing, setQvClosing] = useState(false)
+  const closeTimer = useRef<number | undefined>(undefined)
+  const openQuickView = useCallback((id: string, el?: HTMLElement | null) => {
+    if (el !== null) origin.current = el ?? (document.activeElement as HTMLElement)
+    window.clearTimeout(closeTimer.current)
+    setQvClosing(false)
+    setQuickView(id)
+  }, [])
   const closeQuickView = useCallback(() => {
     const el = origin.current
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
-    const media = el?.closest('.card')?.querySelector<HTMLElement>('.card__media') ?? null
-    if (doc.startViewTransition && !reducedMotion && media) {
-      document.documentElement.classList.add('vt-qv')
-      const t = doc.startViewTransition(() => {
-        flushSync(() => setQuickView(null))
-        media.style.viewTransitionName = 'qv-media'
-      })
-      t.finished.finally(() => {
-        document.documentElement.classList.remove('vt-qv')
-        media.style.viewTransitionName = ''
-        el?.focus({ preventScroll: true })
-      })
-    } else {
+    const done = () => {
       setQuickView(null)
+      setQvClosing(false)
       if (el) requestAnimationFrame(() => el.focus({ preventScroll: true }))
     }
+    if (reducedMotion) return done()
+    setQvClosing(true)
+    closeTimer.current = window.setTimeout(done, 200)
   }, [reducedMotion])
 
   const value: Store = {
@@ -234,6 +192,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     markSent,
     setHeadset,
     quickView,
+    qvClosing,
     openQuickView,
     closeQuickView,
     palette,

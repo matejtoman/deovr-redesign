@@ -67,7 +67,7 @@ function Pairing({ title, onDone, onSent }: { title: string; onDone: () => void;
 }
 
 export default function QuickView() {
-  const { quickView, closeQuickView, openQuickView, later, toggleLater, markSent } = useStore()
+  const { quickView, qvClosing, closeQuickView, openQuickView, later, toggleLater, markSent } = useStore()
   const panel = useRef<HTMLDivElement>(null)
   const pairRef = useRef<HTMLDivElement>(null)
   const [sending, setSending] = useState(false)
@@ -155,13 +155,13 @@ export default function QuickView() {
   ]
 
   return (
-    <div className="qv" role="dialog" aria-modal="true" aria-labelledby="qv-title">
+    <div className={`qv ${qvClosing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="qv-title">
       <div className="qv__scrim" onClick={closeQuickView} />
       <div className="qv__panel" ref={panel}>
         <button className="qv__close" onClick={closeQuickView} aria-label="Close" data-autofocus>
           <IconClose size={20} />
         </button>
-        <div className="qv__media" style={{ viewTransitionName: 'qv-media', backgroundImage: `url(${media.thumb(v)})` }}>
+        <div className="qv__media" style={{ backgroundImage: `url(${media.thumb(v)})` }}>
           <img src={media.hd(v)} alt="" />
 
         </div>
