@@ -119,24 +119,24 @@ export default function QuickView() {
   const rows: [string, React.ReactNode][] = [
     [
       'Field of view',
-      <span className="qv__val">
+      <span key="Field of view" className="qv__val">
         <FovGlyph v={v} size={14} />
         {v.screen === 'flat' ? 'Screen in VR, about 120°' : v.passthrough ? 'Passthrough, blends into your room' : `${v.fov}°, ${v.fov === 360 ? 'look all the way around' : 'half sphere in front of you'}`}
       </span>,
     ],
     [
       'Depth',
-      <span className="qv__val">
+      <span key="Depth" className="qv__val">
         {v.stereo ? <StereoGlyph size={13} /> : null}
         {v.stereo ? '3D stereo, side by side' : '2D, no depth'}
       </span>,
     ],
-    ['Resolution', <span className="qv__val mono">{v.res === 'HD' ? 'HD' : `Up to ${v.res}`}</span>],
-    ['Frame rate', <span className="qv__val mono">{v.fps ? `${v.fps} fps` : 'Not listed'}</span>],
-    ['Length', <span className="qv__val mono">{v.duration}</span>],
+    ['Resolution', <span key="Resolution" className="qv__val mono">{v.res === 'HD' ? 'HD' : `Up to ${v.res}`}</span>],
+    ['Frame rate', <span key="Frame rate" className="qv__val mono">{v.fps ? `${v.fps} fps` : 'Not listed'}</span>],
+    ['Length', <span key="Length" className="qv__val mono">{v.duration}</span>],
     [
       'Comfort',
-      <span className="qv__val">
+      <span key="Comfort" className="qv__val">
         {!v.motionWarning && !v.flashWarning && 'Comfortable. Steady camera, no flashing lights.'}
         {v.motionWarning && (
           <span className="qv__warn">

@@ -62,19 +62,20 @@ export function Avatar({ c, size = 'md' }: { c: Channel; size?: 'md' | 'lg' }) {
   )
 }
 
+function FollowBtn({ c, big, on, toggle }: { c: Channel; big?: boolean; on: boolean; toggle: (slug: string, name: string) => void }) {
+  return (
+    <button className={`btn ${on ? 'btn--glass' : 'btn--primary'} ${big ? '' : 'btn--sm'}`} aria-pressed={on} onClick={() => toggle(c.slug, c.name)}>
+      {on ? 'Following' : 'Follow'}
+    </button>
+  )
+}
+
 export default function Channels() {
   const { openQuickView, following, toggleFollow } = useStore()
-  const all = useMemo(channels, [])
+  const all = useMemo(() => channels(), [])
   const [tag, setTag] = useState('all')
   const spot = all.find((c) => c.slug === 'deovr-originals')!
   const list = all.filter((c) => c.slug !== spot.slug && (tag === 'all' || c.tags.includes(tag)))
-  const follow = (c: Channel) => toggleFollow(c.slug, c.name)
-  const FollowBtn = ({ c, big }: { c: Channel; big?: boolean }) => (
-    <button className={`btn ${following.has(c.slug) ? 'btn--glass' : 'btn--primary'} ${big ? '' : 'btn--sm'}`} aria-pressed={following.has(c.slug)} onClick={() => follow(c)}>
-      {following.has(c.slug) ? 'Following' : 'Follow'}
-    </button>
-  )
-
   return (
     <div className="pg">
       <header className="pg__head">
@@ -98,7 +99,7 @@ export default function Channels() {
           </div>
           <p className="spot__line">Wildlife, festivals and places filmed for VR from the start: 180°, 3D and up to 8K.</p>
           <div className="spot__act">
-            <FollowBtn c={spot} big />
+            <FollowBtn c={spot} big on={following.has(spot.slug)} toggle={toggleFollow} />
             <a className="btn btn--glass" href="https://deovr.com/channel/deovr-originals" target="_blank" rel="noreferrer">
               Open channel
             </a>
@@ -146,7 +147,7 @@ export default function Channels() {
                     </a>
                     <span className="chcard__subs">{c.subs === 0 ? 'New creator' : `${fmtNum(c.subs)} subscribers`}</span>
                   </div>
-                  <FollowBtn c={c} />
+                  <FollowBtn c={c} on={following.has(c.slug)} toggle={toggleFollow} />
                 </div>
                 <FormatMix c={c} />
               </li>
